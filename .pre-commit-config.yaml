@@ -1,0 +1,36 @@
+# See https://pre-commit.com for more information
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+        exclude: ^(thirdparty/|fonts/|vera\+\+/)
+      - id: end-of-file-fixer
+        exclude: ^(thirdparty/|fonts/|vera\+\+/)
+      - id: check-yaml
+        args: [--allow-multiple-documents]
+        exclude: ^(thirdparty/|fonts/|vera\+\+/|\.clang-format$)
+      - id: check-json
+        exclude: ^(thirdparty/|fonts/|vera\+\+/)
+      - id: check-added-large-files
+        args: [--maxkb=500]
+      - id: check-merge-conflict
+      - id: detect-private-key
+
+  # Local hooks: run AFTER build (need compile_commands.json)
+  - repo: local
+    hooks:
+      - id: clang-tidy
+        name: clang-tidy
+        entry: run-clang-tidy
+        language: system
+        files: '\.(cpp|c|h)$'
+        args: [-j, '4', -quiet, -source-filter=]
+        # Needs compile_commands.json from bear build — run after `bear -- make`
+
+      - id: no-build-artifacts
+        name: No build artifacts in commit
+        entry: bash -c '! git diff --cached --name-only | grep -qE "^moc_|^qrc_|^ui_|\.o$|Makefile$|^gamepad$|\.qmake\.stash|compile_commands\.json|target_wrapper\.sh|\.qm$|\.moc$"'
+        language: system
+        always_run: false
+        pass_filenames: false

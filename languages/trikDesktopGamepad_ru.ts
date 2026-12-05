@@ -45,7 +45,7 @@
     </message>
     <message>
         <location line="+9"/>
-        <location filename="../connectForm.cpp" line="+39"/>
+        <location filename="../connectForm.cpp" line="+35"/>
         <source>Connect</source>
         <translation>Подключиться</translation>
     </message>
@@ -169,7 +169,7 @@ Buttons disabled.</source>
 Кнопки выключены.</translation>
     </message>
     <message>
-        <location filename="../gamepadForm.cpp" line="+232"/>
+        <location filename="../gamepadForm.cpp" line="+233"/>
         <source>Couldn&apos;t connect to robot</source>
         <translation>Не удалось подключиться к роботу</translation>
     </message>
@@ -248,7 +248,7 @@ Buttons disabled.</source>
         <translation>&amp;О программе</translation>
     </message>
     <message>
-        <location line="+17"/>
+        <location line="+16"/>
         <source>This is desktop gamepad for TRIK robots.</source>
         <translation>Это десктопный пульт управления для роботов ТРИК.</translation>
     </message>

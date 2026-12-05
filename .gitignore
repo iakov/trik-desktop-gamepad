@@ -20,6 +20,21 @@ compile_commands.json
 ui_*.h
 qrc_*.cpp
 moc_*.cpp
+moc_predefs.h
+qmake_qmake_qm_files.qrc
+*.qm
+target_wrapper.sh
+*.moc
+/tests/*/test*
 
 # Vera++ specific
 vera++/params
+
+# Agent workspace
+.omo/
+
+# Virtual environment
+.venv/
+
+# Editor cache
+.cache/

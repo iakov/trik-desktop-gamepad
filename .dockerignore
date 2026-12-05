@@ -1,0 +1,34 @@
+# Build artifacts
+*.o
+*.o.d
+moc_*.cpp
+qrc_*.cpp
+ui_*.h
+moc_predefs.h
+.qmake.stash
+Makefile
+compile_commands.json
+gamepad
+target_wrapper.sh
+*.qm
+
+# Agent/IDE workspace
+.omo/
+.cache/
+.tmp/
+
+# Virtual environment
+.venv/
+
+# Git
+.git/
+.gitignore
+.gitmodules
+.gitattributes
+
+# Translations (not needed for build)
+languages/*.qm
+
+# Build output
+.build/
+.qm/

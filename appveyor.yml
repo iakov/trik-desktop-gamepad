@@ -2,7 +2,7 @@ clone_folder: c:\trik-desktop-gamepad
 
 environment:
   global:
-    PROJECT_FILE: trikDesktopGamepad 
+    PROJECT_FILE: trikDesktopGamepad
 
   matrix:
       - MINGW: C:\Qt\Tools\mingw730_32

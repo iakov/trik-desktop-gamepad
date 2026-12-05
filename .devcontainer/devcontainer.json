@@ -1,0 +1,24 @@
+{
+    "name": "trik-desktop-gamepad",
+    "build": {
+        "dockerfile": "Dockerfile"
+    },
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "ms-vscode.cpptools",
+                "twxs.cmake",
+                "xaver.clang-format",
+                "notskm.clang-tidy"
+            ],
+            "settings": {
+                "editor.formatOnSave": true
+            }
+        }
+    },
+    "postCreateCommand": "git config --global core.symlinks true && git config --global core.autocrlf input",
+    "containerEnv": {
+        "QT_QPA_PLATFORM": "offscreen"
+    },
+    "runArgs": ["--network=host"]
+}

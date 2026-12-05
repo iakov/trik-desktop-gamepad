@@ -45,7 +45,7 @@
     </message>
     <message>
         <location line="+9"/>
-        <location filename="../connectForm.cpp" line="+39"/>
+        <location filename="../connectForm.cpp" line="+35"/>
         <source>Connect</source>
         <translation>Verbinden</translation>
     </message>
@@ -171,7 +171,7 @@ Buttons enabled.</source>
 Buttons aktiviert.</translation>
     </message>
     <message>
-        <location filename="../gamepadForm.cpp" line="+232"/>
+        <location filename="../gamepadForm.cpp" line="+233"/>
         <source>Couldn&apos;t connect to robot</source>
         <translation>Fehler beim Roboter zu verbinden</translation>
     </message>
@@ -250,7 +250,7 @@ Buttons aktiviert.</translation>
         <translation>&amp;Etwa</translation>
     </message>
     <message>
-        <location line="+16"/>
+        <location line="+15"/>
         <source>About TRIK Gamepad</source>
         <translation>Über TRIK Gamepad</translation>
     </message>
