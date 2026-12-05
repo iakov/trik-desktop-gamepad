@@ -26,6 +26,9 @@ qmake_qmake_qm_files.qrc
 target_wrapper.sh
 *.moc
 /tests/*/test*
+!/tests/*/test*.pro
+!/tests/*/test*.cpp
+!/tests/*/test*.h
 
 # Vera++ specific
 vera++/params
