@@ -49,9 +49,16 @@ lsan.files = lsan.supp
 lsan.path = $$OUT_PWD
 OTHER_FILES += $$lsan.files
 
-#copy LSan suppressions to build dir
-copy_lsan.commands = $(COPY_FILE) $$shell_path($$PWD/$$lsan.files) $$shell_path($$lsan.path)
-export(copy_lsan)
-first.depends += copy_lsan
-export(first.depends)
-QMAKE_EXTRA_TARGETS += first copy_lsan
+#copy LSan suppressions to build dir (skip if same as source dir)
+!equals(PWD, OUT_PWD) {
+	copy_lsan.commands = $(COPY_FILE) $$shell_path($$PWD/$$lsan.files) $$shell_path($$lsan.path)
+	export(copy_lsan)
+	first.depends += copy_lsan
+	export(first.depends)
+	QMAKE_EXTRA_TARGETS += first copy_lsan
+}
+
+# Apple removed AGL from macOS 26 (Tahoe) SDK. Qt's mac.conf and module .pri
+# files set QMAKE_LIBS_OPENGL = -framework OpenGL -framework AGL. Override here
+# after module loading so opengl.prf reads the corrected value.
+macx: QMAKE_LIBS_OPENGL = -framework OpenGL

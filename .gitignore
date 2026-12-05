@@ -5,12 +5,21 @@
 # Qt specific
 *.autosave
 .build/
+.tmp/
 Makefile
 *.pro.user*
 /.project
 object_script.*.Debug
 object_script.*.Release
 .qmake.stash
+compile_commands.json
+
+# Build artifacts
+*.o
+.qm/
+ui_*.h
+qrc_*.cpp
+moc_*.cpp
 
 # Vera++ specific
 vera++/params

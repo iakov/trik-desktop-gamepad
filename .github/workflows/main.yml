@@ -2,9 +2,9 @@ name: GitHub CI
 
 on:
   push:
-    branches:
+    branches: ['*']
   pull_request:
-    branches:
+    branches: ['*']
   workflow_dispatch:
 
 jobs:
@@ -16,12 +16,12 @@ jobs:
         include:
           - os: windows-latest
             os-name: windows
-            qt-version: '5.12.12'
-            mingw-short-version: 73
+            qt-version: '5.15.2'
+            mingw-short-version: 81
 
           - os: ubuntu-latest
             os-name: linux
-            qt-version: '5.12.12'
+            qt-version: '5.15.2'
 
           - os: macos-latest
             os-name: mac
@@ -29,7 +29,7 @@ jobs:
 
           - os: ubuntu-latest
             os-name: linux
-            qt-version: '6.2.*'
+            qt-version: '6.5'
             modules: 'qtmultimedia'
 
     defaults:
@@ -37,6 +37,11 @@ jobs:
         shell: bash
 
     steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
       - name: Install Qt
         uses: jurplel/install-qt-action@v4
         with:
@@ -46,7 +51,7 @@ jobs:
           tools: ${{ startsWith(matrix.os-name, 'win') && format('tools_mingw,qt.tools.win32_mingw{0}0', matrix.mingw-short-version) || '' }}
           modules: ${{ matrix.modules }}
 
-      - name: Install dependencies 
+      - name: Install dependencies
         if: matrix.os == 'ubuntu-latest'
         run: sudo apt-get install -y gstreamer1.0-plugins-bad gstreamer1.0-libav gstreamer1.0-plugins-base
 
@@ -72,11 +77,6 @@ jobs:
         run: |
             git config --global core.symlinks true
             git config --global core.autocrlf true
-
-      - uses: actions/checkout@v7
-        with:
-          submodules: recursive
-          fetch-depth: 0
 
       - name: QMake
         run: 'qmake trikDesktopGamepad.pro CONFIG+=release'
