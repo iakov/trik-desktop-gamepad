@@ -8,6 +8,16 @@ on:
   workflow_dispatch:
 
 jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check formatting with clang-format
+        uses: jidicula/clang-format-action@v4.19.0
+        with:
+          clang-format-version: '19'
+          fallback-style: 'none'
+
   build:
     runs-on: ${{ matrix.os }}
     strategy:
