@@ -15,7 +15,9 @@ TRANSLATIONS += \
 	$$PWD/languages/trikDesktopGamepad_ru.ts \
 	$$PWD/languages/trikDesktopGamepad_en.ts \
 	$$PWD/languages/trikDesktopGamepad_fr.ts \
-	$$PWD/languages/trikDesktopGamepad_de.ts
+	$$PWD/languages/trikDesktopGamepad_de.ts \
+	$$PWD/languages/trikDesktopGamepad_es.ts \
+	$$PWD/languages/trikDesktopGamepad_vi.ts
 
 HEADERS += \
 	$$PWD/gamepadForm.h \

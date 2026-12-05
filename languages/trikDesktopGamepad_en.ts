@@ -170,7 +170,7 @@ Buttons disabled.</translation>
         <translation>Failed to connect to robot</translation>
     </message>
     <message>
-        <location line="+359"/>
+        <location line="+371"/>
         <source>&amp;Connection</source>
         <translation>&amp;Connection</translation>
     </message>
@@ -227,6 +227,16 @@ Buttons disabled.</translation>
         <location line="+1"/>
         <source>&amp;German</source>
         <translation>&amp;German</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>&amp;Spanish</source>
+        <translation>&amp;Spanish</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>&amp;Vietnamese</source>
+        <translation>&amp;Vietnamese</translation>
     </message>
     <message>
         <location line="+2"/>

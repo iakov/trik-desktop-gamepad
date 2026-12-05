@@ -21,7 +21,7 @@
     <message>
         <location line="+11"/>
         <source>Robot Port:</source>
-        <translation>Roboter-IP:</translation>
+        <translation>Roboter-Port:</translation>
     </message>
     <message>
         <location line="+13"/>
@@ -53,7 +53,7 @@
         <location line="+37"/>
         <location filename="../connectForm.cpp" line="+1"/>
         <source>Advanced settings...</source>
-        <translation>Erweiterte einstellungen...</translation>
+        <translation>Erweiterte Einstellungen...</translation>
     </message>
     <message>
         <source>Advanced...</source>
@@ -63,7 +63,7 @@
         <location line="+7"/>
         <location filename="../connectForm.cpp" line="-2"/>
         <source>Cancel</source>
-        <translation>Stornieren</translation>
+        <translation>Abbrechen</translation>
     </message>
     <message>
         <source>Ok</source>
@@ -173,10 +173,10 @@ Buttons aktiviert.</translation>
     <message>
         <location filename="../gamepadForm.cpp" line="+233"/>
         <source>Couldn&apos;t connect to robot</source>
-        <translation>Fehler beim Roboter zu verbinden</translation>
+        <translation>Verbindung zum Roboter fehlgeschlagen</translation>
     </message>
     <message>
-        <location line="+359"/>
+        <location line="+371"/>
         <source>&amp;Connection</source>
         <translation>&amp;Verbindung</translation>
     </message>
@@ -198,7 +198,7 @@ Buttons aktiviert.</translation>
     <message>
         <location line="+1"/>
         <source>&amp;Exit</source>
-        <translation>&amp;Ausgang</translation>
+        <translation>&amp;Beenden</translation>
     </message>
     <message>
         <source>&amp;Stantard</source>
@@ -232,22 +232,32 @@ Buttons aktiviert.</translation>
     <message>
         <location line="+1"/>
         <source>&amp;German</source>
-        <translation>&amp;Deutsche</translation>
+        <translation>&amp;Deutsch</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>&amp;Spanish</source>
+        <translation>&amp;Spanisch</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>&amp;Vietnamese</source>
+        <translation>&amp;Vietnamesisch</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>&amp;Image</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Bild</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>&amp;Screenshot to clipboard</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Bildschirmfoto</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>&amp;About</source>
-        <translation>&amp;Etwa</translation>
+        <translation>&amp;Über</translation>
     </message>
     <message>
         <location line="+15"/>

@@ -174,7 +174,7 @@ Buttons disabled.</source>
         <translation>Не удалось подключиться к роботу</translation>
     </message>
     <message>
-        <location line="+359"/>
+        <location line="+371"/>
         <source>&amp;Connection</source>
         <translation>&amp;Соединение</translation>
     </message>
@@ -191,7 +191,7 @@ Buttons disabled.</source>
     <message>
         <location line="+2"/>
         <source>&amp;Connect</source>
-        <translation>&amp;Подлючиться</translation>
+        <translation>&amp;Подключиться</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -233,9 +233,19 @@ Buttons disabled.</source>
         <translation>&amp;Немецкий</translation>
     </message>
     <message>
+        <location line="+1"/>
+        <source>&amp;Spanish</source>
+        <translation>&amp;Испанский</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>&amp;Vietnamese</source>
+        <translation>&amp;Вьетнамский</translation>
+    </message>
+    <message>
         <location line="+2"/>
         <source>&amp;Image</source>
-        <translation>&amp;Видео</translation>
+        <translation>&amp;Изображение</translation>
     </message>
     <message>
         <location line="+1"/>

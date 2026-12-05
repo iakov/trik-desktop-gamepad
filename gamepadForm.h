@@ -168,6 +168,8 @@ private:
 	QAction *mEnglishLanguageAction {nullptr}; // TODO [Doesn't have | Has] ownership
 	QAction *mFrenchLanguageAction {nullptr}; // TODO [Doesn't have | Has] ownership
 	QAction *mGermanLanguageAction {nullptr}; // TODO [Doesn't have | Has] ownership
+	QAction *mSpanishLanguageAction {nullptr}; // TODO [Doesn't have | Has] ownership
+	QAction *mVietnameseLanguageAction {nullptr}; // TODO [Doesn't have | Has] ownership
 
 	QActionGroup *mLanguages {nullptr}; // TODO [Doesn't have | Has] ownership
 

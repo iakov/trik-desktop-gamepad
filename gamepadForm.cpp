@@ -283,6 +283,8 @@ void GamepadForm::createMenu()
 	const auto &english = pathToDir + "_en";
 	const auto &french = pathToDir + "_fr";
 	const auto &german = pathToDir + "_de";
+	const auto &spanish = pathToDir + "_es";
+	const auto &vietnamese = pathToDir + "_vi";
 
 	mMenuBar = new QMenuBar(this);
 
@@ -330,12 +332,16 @@ void GamepadForm::createMenu()
 	mEnglishLanguageAction = new QAction(this);
 	mFrenchLanguageAction = new QAction(this);
 	mGermanLanguageAction = new QAction(this);
+	mSpanishLanguageAction = new QAction(this);
+	mVietnameseLanguageAction = new QAction(this);
 
 	mLanguages = new QActionGroup(this);
 	mLanguages->addAction(mRussianLanguageAction);
 	mLanguages->addAction(mEnglishLanguageAction);
 	mLanguages->addAction(mFrenchLanguageAction);
 	mLanguages->addAction(mGermanLanguageAction);
+	mLanguages->addAction(mSpanishLanguageAction);
+	mLanguages->addAction(mVietnameseLanguageAction);
 	mLanguages->setExclusive(true);
 
 	// Set up language actions checkable
@@ -343,6 +349,8 @@ void GamepadForm::createMenu()
 	mRussianLanguageAction->setCheckable(true);
 	mFrenchLanguageAction->setCheckable(true);
 	mGermanLanguageAction->setCheckable(true);
+	mSpanishLanguageAction->setCheckable(true);
+	mVietnameseLanguageAction->setCheckable(true);
 	mEnglishLanguageAction->setChecked(true);
 
 	// Connecting languages to menu items
@@ -350,6 +358,8 @@ void GamepadForm::createMenu()
 	connect(mEnglishLanguageAction, &QAction::triggered, this, [this, english]() { changeLanguage(english); });
 	connect(mFrenchLanguageAction, &QAction::triggered, this, [this, french]() { changeLanguage(french); });
 	connect(mGermanLanguageAction, &QAction::triggered, this, [this, german]() { changeLanguage(german); });
+	connect(mSpanishLanguageAction, &QAction::triggered, this, [this, spanish]() { changeLanguage(spanish); });
+	connect(mVietnameseLanguageAction, &QAction::triggered, this, [this, vietnamese]() { changeLanguage(vietnamese); });
 
 	mAboutAction = new QAction(this);
 	connect(mAboutAction, &QAction::triggered, this, &GamepadForm::about);
@@ -364,6 +374,8 @@ void GamepadForm::createMenu()
 	mLanguageMenu->addAction(mEnglishLanguageAction);
 	mLanguageMenu->addAction(mFrenchLanguageAction);
 	mLanguageMenu->addAction(mGermanLanguageAction);
+	mLanguageMenu->addAction(mSpanishLanguageAction);
+	mLanguageMenu->addAction(mVietnameseLanguageAction);
 
 	mMenuBar->addAction(mAboutAction);
 
@@ -603,6 +615,8 @@ void GamepadForm::retranslate()
 	mEnglishLanguageAction->setText(tr("&English"));
 	mFrenchLanguageAction->setText(tr("&French"));
 	mGermanLanguageAction->setText(tr("&German"));
+	mSpanishLanguageAction->setText(tr("&Spanish"));
+	mVietnameseLanguageAction->setText(tr("&Vietnamese"));
 
 	mImageMenu->setTitle(tr("&Image"));
 	mTakeImageAction->setText(tr("&Screenshot to clipboard"));

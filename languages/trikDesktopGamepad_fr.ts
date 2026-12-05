@@ -47,7 +47,7 @@
         <location line="+9"/>
         <location filename="../connectForm.cpp" line="+35"/>
         <source>Connect</source>
-        <translation>Relier</translation>
+        <translation>Connecter</translation>
     </message>
     <message>
         <location line="+37"/>
@@ -173,32 +173,32 @@ Boutons activés.</translation>
     <message>
         <location filename="../gamepadForm.cpp" line="+233"/>
         <source>Couldn&apos;t connect to robot</source>
-        <translation>Impossible de se connecter au robot de</translation>
+        <translation>Impossible de se connecter au robot</translation>
     </message>
     <message>
-        <location line="+359"/>
+        <location line="+371"/>
         <source>&amp;Connection</source>
         <translation>&amp;Connexion</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>&amp;Mode</source>
-        <translation>&amp;Régime</translation>
+        <translation>&amp;Mode</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>&amp;Language</source>
-        <translation>&amp;La langue</translation>
+        <translation>&amp;Langue</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>&amp;Connect</source>
-        <translation>&amp;Relier</translation>
+        <translation>&amp;Connecter</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>&amp;Exit</source>
-        <translation>&amp;Sortie</translation>
+        <translation>&amp;Quitter</translation>
     </message>
     <message>
         <source>&amp;Stantard</source>
@@ -212,7 +212,7 @@ Boutons activés.</translation>
     <message>
         <location line="+1"/>
         <source>&amp;Accelerate</source>
-        <translation>&amp;Accélérant</translation>
+        <translation>&amp;Accéléré</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -235,19 +235,29 @@ Boutons activés.</translation>
         <translation>&amp;Allemand</translation>
     </message>
     <message>
+        <location line="+1"/>
+        <source>&amp;Spanish</source>
+        <translation>&amp;Espagnol</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>&amp;Vietnamese</source>
+        <translation>&amp;Vietnamien</translation>
+    </message>
+    <message>
         <location line="+2"/>
         <source>&amp;Image</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Image</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>&amp;Screenshot to clipboard</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Capture d&apos;écran</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>&amp;About</source>
-        <translation>&amp;Sur</translation>
+        <translation>&amp;À propos</translation>
     </message>
     <message>
         <location line="+15"/>
@@ -257,7 +267,7 @@ Boutons activés.</translation>
     <message>
         <location line="+1"/>
         <source>This is desktop gamepad for TRIK robots.</source>
-        <translation>Ceci est gamepad de bureau pour les robots TRIK.</translation>
+        <translation>Ceci est un gamepad de bureau pour les robots TRIK.</translation>
     </message>
 </context>
 </TS>
