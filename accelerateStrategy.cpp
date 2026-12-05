@@ -24,58 +24,36 @@ AccelerateStrategy::AccelerateStrategy(int currentSpeed, QObject *parent)
 	, speed(currentSpeed)
 {
 
-	connect(&stopTimerForPad1, &QTimer::timeout, this, [this]() { stopTimerForPad1.stop(); stopPads(1); });
-	connect(&stopTimerForPad2, &QTimer::timeout, this, [this]() { stopTimerForPad2.stop(); stopPads(2); });
+	connect(&stopTimerForPad1, &QTimer::timeout, this, [this]() {
+		stopTimerForPad1.stop();
+		stopPads(1);
+	});
+	connect(&stopTimerForPad2, &QTimer::timeout, this, [this]() {
+		stopTimerForPad2.stop();
+		stopPads(2);
+	});
 	connect(&workTimer, &QTimer::timeout, this, &AccelerateStrategy::dealWithPads);
 
 	pad1 = {Qt::Key_W, Qt::Key_A, Qt::Key_S, Qt::Key_D};
 	pad2 = {Qt::Key_Left, Qt::Key_Right, Qt::Key_Up, Qt::Key_Down};
 	magicButtons = {Qt::Key_1, Qt::Key_2, Qt::Key_3, Qt::Key_4, Qt::Key_5};
 
+	powers = {{X1, 0}, {Y1, 0}, {X2, 0}, {Y2, 0}};
 
-	powers = {
-		{X1, 0}
-		, {Y1, 0}
-		, {X2, 0}
-		, {Y2, 0}
-	};
+	cntPowers = {{X1, 0}, {Y1, 0}, {X2, 0}, {Y2, 0}};
 
-	cntPowers = {
-		{X1, 0}
-		, {Y1, 0}
-		, {X2, 0}
-		, {Y2, 0}
-	};
-
-	indices = {
-		{Qt::Key_D, X1}
-		, {Qt::Key_A, X1}
-		, {Qt::Key_W, Y1}
-		, {Qt::Key_S, Y1}
-		, {Qt::Key_Right, X2}
-		, {Qt::Key_Left, X2}
-		, {Qt::Key_Up, Y2}
-		, {Qt::Key_Down, Y2}
-	};
-	additions = {
-		{Qt::Key_D, 10}
-		, {Qt::Key_A, -10}
-		, {Qt::Key_W, 10}
-		, {Qt::Key_S, -10}
-		, {Qt::Key_Right, 10}
-		, {Qt::Key_Left, -10}
-		, {Qt::Key_Up, 10}
-		, {Qt::Key_Down, -10}
-	};
-
+	indices = {{Qt::Key_D, X1}, {Qt::Key_A, X1}, {Qt::Key_W, Y1}, {Qt::Key_S, Y1}, {Qt::Key_Right, X2},
+		{Qt::Key_Left, X2}, {Qt::Key_Up, Y2}, {Qt::Key_Down, Y2}};
+	additions = {{Qt::Key_D, 10}, {Qt::Key_A, -10}, {Qt::Key_W, 10}, {Qt::Key_S, -10}, {Qt::Key_Right, 10},
+		{Qt::Key_Left, -10}, {Qt::Key_Up, 10}, {Qt::Key_Down, -10}};
 }
 
 void AccelerateStrategy::processEvent(QEvent *event)
 {
 	int eventType = event->type();
 	if (eventType == QEvent::KeyPress || eventType == QEvent::KeyRelease) {
-		auto keyEvent = dynamic_cast<QKeyEvent *> (event);
-		auto key = static_cast<Qt::Key> (keyEvent->key());
+		auto keyEvent = dynamic_cast<QKeyEvent *>(event);
+		auto key = static_cast<Qt::Key>(keyEvent->key());
 		QSet<int> allKeys = pad1 + pad2 + magicButtons;
 		if (allKeys.contains(key)) {
 			if (!workTimer.isActive())
@@ -92,7 +70,6 @@ void AccelerateStrategy::processEvent(QEvent *event)
 				}
 			}
 		}
-
 	}
 }
 
@@ -179,13 +156,7 @@ void AccelerateStrategy::dealWithPads()
 
 void AccelerateStrategy::dealWithButtons(QKeyEvent *keyEvent)
 {
-	QMap<int, int> digits = {
-		{Qt::Key_1, 1}
-		, {Qt::Key_2, 2}
-		, {Qt::Key_3, 3}
-		, {Qt::Key_4, 4}
-		, {Qt::Key_5, 5}
-	};
+	QMap<int, int> digits = {{Qt::Key_1, 1}, {Qt::Key_2, 2}, {Qt::Key_3, 3}, {Qt::Key_4, 4}, {Qt::Key_5, 5}};
 
 	auto key = keyEvent->key();
 	if (keyEvent->type() == QEvent::KeyPress) {
@@ -211,4 +182,3 @@ void AccelerateStrategy::checkPower(int &power, int &cnt, QSet<Qt::Key> set)
 		}
 	}
 }
-

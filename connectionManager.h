@@ -15,7 +15,6 @@
  * This file was modified by Konstantin Batoev to make it comply with the requirements of trikRuntime
  * project. See git revision history for detailed changes. */
 
-
 #pragma once
 
 #include <QtNetwork/QTcpSocket>
@@ -23,7 +22,6 @@
 #include <QScopedPointer>
 #include <QTimer>
 #include <QSettings>
-
 
 /// TODO description
 class ConnectionManager : public QObject
@@ -40,10 +38,8 @@ public:
 	void init();
 
 	/// set camera and gamepad connection parameters
-	void setCameraAndGamepad(const QString &cameraIp
-							 , const QString &cameraPort
-							 , const QString &gamepadIp
-							 , quint16 gamepadPort);
+	void setCameraAndGamepad(const QString &cameraIp, const QString &cameraPort, const QString &gamepadIp,
+		quint16 gamepadPort);
 
 	/// checks connection
 	bool isConnected() const;

@@ -18,13 +18,9 @@
 #include "connectForm.h"
 #include "ui_connectForm.h"
 
-
 #include <QtWidgets/QMessageBox>
 
-
-ConnectForm::ConnectForm(ConnectionManager *manager
-						 , QSettings *settings
-						 , QWidget *parent)
+ConnectForm::ConnectForm(ConnectionManager *manager, QSettings *settings, QWidget *parent)
 	: QDialog(parent)
 	, mUi(new Ui::ConnectForm)
 	, mSettings(settings)
@@ -61,10 +57,9 @@ void ConnectForm::onConnectButtonClicked()
 	const quint16 port = static_cast<quint16>(mUi->robotPortLineEdit->text().toInt());
 
 	const auto &cameraIp = mUi->cameraIPLineEdit->text().isEmpty() ? ip : mUi->cameraIPLineEdit->text();
-	const auto &cameraPort  = mUi->cameraPortLineEdit->text();
+	const auto &cameraPort = mUi->cameraPortLineEdit->text();
 
 	this->reject(); //??? Why `reject`?
-
 
 	mSettings->setValue("cameraIp", cameraIp);
 	mSettings->setValue("cameraPort", cameraPort);
@@ -81,7 +76,7 @@ void ConnectForm::onAdvancedButtonClicked()
 	setVisibilityToAdditionalButtons(true);
 }
 
-void ConnectForm::copyGamepadIpToCameraIp(const QString& text)
+void ConnectForm::copyGamepadIpToCameraIp(const QString &text)
 {
 	mUi->cameraIPLineEdit->setText(text);
 }

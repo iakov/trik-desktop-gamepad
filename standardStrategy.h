@@ -29,4 +29,3 @@ public:
 	/// method that generates commands
 	void processEvent(QEvent *event) final;
 };
-

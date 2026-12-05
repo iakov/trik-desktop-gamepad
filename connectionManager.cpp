@@ -35,7 +35,7 @@ void ConnectionManager::init()
 	mKeepaliveTimer = new QTimer(this);
 	mSocket = new QTcpSocket(this);
 	connect(mSocket, &QTcpSocket::stateChanged, this, &ConnectionManager::stateChanged);
-	connect(mKeepaliveTimer, &QTimer::timeout, this, [this]() { write("keepalive 4000\n"); } );
+	connect(mKeepaliveTimer, &QTimer::timeout, this, [this]() { write("keepalive 4000\n"); });
 }
 
 bool ConnectionManager::isConnected() const
@@ -64,15 +64,11 @@ void ConnectionManager::reconnectToHost()
 	QTimer::singleShot(timeout, &loop, &QEventLoop::quit);
 	connect(mSocket, &QTcpSocket::connected, &loop, &QEventLoop::quit);
 #ifdef TRIK_USE_QT6
-	connect(mSocket
-			, static_cast<void(QTcpSocket::*)(QAbstractSocket::SocketError)>(&QTcpSocket::errorOccurred)
-			, &loop
-			, [&loop](QAbstractSocket::SocketError) { loop.quit(); });
+	connect(mSocket, static_cast<void (QTcpSocket::*)(QAbstractSocket::SocketError)>(&QTcpSocket::errorOccurred),
+		&loop, [&loop](QAbstractSocket::SocketError) { loop.quit(); });
 #else
-	connect(mSocket
-			, static_cast<void(QTcpSocket::*)(QAbstractSocket::SocketError)>(&QTcpSocket::error)
-			, &loop
-			, [&loop](QAbstractSocket::SocketError) { loop.quit(); });
+	connect(mSocket, static_cast<void (QTcpSocket::*)(QAbstractSocket::SocketError)>(&QTcpSocket::error), &loop,
+		[&loop](QAbstractSocket::SocketError) { loop.quit(); });
 #endif
 	mSocket->setProxy(QNetworkProxy::NoProxy);
 	const auto &gamepadIp = mSettings->value("gamepadIp").toString();

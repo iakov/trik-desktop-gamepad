@@ -49,12 +49,7 @@ private slots:
 
 private:
 
-	enum Power {
-		X1 = 0
-		, Y1
-		, X2
-		, Y2
-	};
+	enum Power { X1 = 0, Y1, X2, Y2 };
 
 	/// checks if some key from set was pressed no longer than 1 tact
 	void checkPower(int &power, int &cnt, QSet<Qt::Key> set);
@@ -67,8 +62,8 @@ private:
 
 	QTimer stopTimerForPad1;
 	QTimer stopTimerForPad2;
-	bool pad1WasActive { false };
-	bool pad2WasActive { false };
+	bool pad1WasActive {false};
+	bool pad2WasActive {false};
 
 	QSet<int> pad1;
 	QSet<int> pad2;
@@ -78,4 +73,3 @@ private:
 	/// defines period of time to check dealWithPads
 	int speed;
 };
-

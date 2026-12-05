@@ -22,12 +22,7 @@
 #include <QtCore/QVector>
 
 /// is used to get needed instance
-enum class Strategies {
-	standartStrategy = 0
-	, accelerateStrategy
-	, TOTAL
-};
-
+enum class Strategies { standartStrategy = 0, accelerateStrategy, TOTAL };
 
 /// class that generates commands
 class Strategy : public QObject
@@ -48,8 +43,9 @@ signals:
 	void commandPrepared(const QString &command);
 
 protected:
-	explicit Strategy(QObject *parent = nullptr): QObject(parent) {}
+	explicit Strategy(QObject *parent = nullptr)
+		: QObject(parent)
+	{
+	}
 	QSet<int> mPressedKeys;
 };
-
-

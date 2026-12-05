@@ -27,7 +27,7 @@ void Strategy::reset()
 }
 
 Strategy *Strategy::getStrategy(Strategies type, QObject *parent)
-{	
+{
 	switch (type) {
 	case Strategies::standartStrategy:
 		return new StandardStrategy(parent);

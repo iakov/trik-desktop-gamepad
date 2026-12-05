@@ -21,7 +21,6 @@
 #include <QtNetwork/QTcpSocket>
 #include <QtCore/QSettings>
 
-
 #include "connectionManager.h"
 #include "ui_connectForm.h"
 
@@ -33,8 +32,7 @@ class ConnectForm : public QDialog
 
 public:
 	/// Constructor.
-	ConnectForm(ConnectionManager *connectionManager
-				, QSettings *settings, QWidget *parent = nullptr);
+	ConnectForm(ConnectionManager *connectionManager, QSettings *settings, QWidget *parent = nullptr);
 
 	/// Constructor that gets the previous entered values or default values
 	ConnectForm(ConnectionManager *manager, QWidget *parent);
@@ -66,4 +64,3 @@ private:
 	/// ConnectionManager for saving state of internet connection
 	ConnectionManager *connectionManager; /// Does not have ownership
 };
-

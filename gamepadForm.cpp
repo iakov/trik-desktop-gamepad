@@ -27,12 +27,12 @@
 
 #ifdef TRIK_USE_QT6
 #else
-	#include <QtMultimedia/QMediaContent>
+#	include <QtMultimedia/QMediaContent>
 #endif
 
 GamepadForm::GamepadForm()
 	: mUi(new Ui::GamepadForm())
-	, strategy(Strategy::getStrategy(Strategies::standartStrategy,this))
+	, strategy(Strategy::getStrategy(Strategies::standartStrategy, this))
 	, mSettings(QSettings::Format::NativeFormat, QSettings::Scope::UserScope, "CyberTech Labs", "desktop-gamepad")
 {
 	mUi->setupUi(this);
@@ -103,8 +103,8 @@ void GamepadForm::setVideoController()
 #ifdef TRIK_USE_QT6
 	connect(player, &QMediaPlayer::errorOccurred, this, &GamepadForm::handleMediaPlayerError);
 #else
-	connect(player, QOverload<QMediaPlayer::Error>::of(&QMediaPlayer::error)
-			, this, &GamepadForm::handleMediaPlayerError);
+	connect(player, QOverload<QMediaPlayer::Error>::of(&QMediaPlayer::error), this,
+		&GamepadForm::handleMediaPlayerError);
 #endif
 
 	player->setVideoOutput(videoWidget);
@@ -118,7 +118,6 @@ void GamepadForm::setVideoController()
 
 	mUi->loadingMediaLabel->setVisible(false);
 	mUi->invalidMediaLabel->setVisible(false);
-
 }
 
 void GamepadForm::handleMediaStatusChanged(QMediaPlayer::MediaStatus status)
@@ -175,7 +174,8 @@ void GamepadForm::restartVideoStream()
 	const auto &cIp = mSettings.value("cameraIp").toString();
 	const auto &cPort = mSettings.value("cameraPort").toString();
 	const auto status = player->mediaStatus();
-	if (status == QMediaPlayer::NoMedia || status == QMediaPlayer::EndOfMedia || status == QMediaPlayer::InvalidMedia) {
+	if (status == QMediaPlayer::NoMedia || status == QMediaPlayer::EndOfMedia
+		|| status == QMediaPlayer::InvalidMedia) {
 		// "Initially, there was a &filename=noname.jpg parameter that interfered with the DirectShow backend?
 		const QString url = "http://" + cIp + ":" + cPort + "/?action=stream";
 		// QNetworkRequest nr = QNetworkRequest(url);
@@ -260,13 +260,14 @@ void GamepadForm::setButtonChecked(const int &key, bool checkStatus)
 void GamepadForm::createConnection()
 {
 	for (auto &&button : controlButtonsHash) {
-		connect(button, &QPushButton::pressed, this, [this, button](){handleButtonPress(button); });
-		connect(button, &QPushButton::released, this, [this, button](){handleButtonRelease(button); });
+		connect(button, &QPushButton::pressed, this, [this, button]() { handleButtonPress(button); });
+		connect(button, &QPushButton::released, this, [this, button]() { handleButtonRelease(button); });
 	}
 
 	connect(connectionManager, &ConnectionManager::stateChanged, this, &GamepadForm::checkSocket);
 	connect(connectionManager, &ConnectionManager::dataWasWritten, this, &GamepadForm::checkBytesWritten);
-	connect(connectionManager, &ConnectionManager::connectionFailed, this, &GamepadForm::showConnectionFailedMessage);
+	connect(connectionManager, &ConnectionManager::connectionFailed, this,
+		&GamepadForm::showConnectionFailedMessage);
 	connect(this, &GamepadForm::commandReceived, connectionManager, &ConnectionManager::write);
 
 	connect(strategy, &Strategy::commandPrepared, this, &GamepadForm::sendCommand);
@@ -317,9 +318,10 @@ void GamepadForm::createMenu()
 	mStandartStrategyAction->setCheckable(true);
 	mAccelerateStrategyAction->setCheckable(true);
 	mStandartStrategyAction->setChecked(true);
-	connect(mStandartStrategyAction, &QAction::triggered, this, [this](){changeMode(Strategies::standartStrategy);});
-	connect(mAccelerateStrategyAction, &QAction::triggered,
-		this, [this](){changeMode(Strategies::accelerateStrategy);});
+	connect(mStandartStrategyAction, &QAction::triggered, this,
+		[this]() { changeMode(Strategies::standartStrategy); });
+	connect(mAccelerateStrategyAction, &QAction::triggered, this,
+		[this]() { changeMode(Strategies::accelerateStrategy); });
 	mModesActions->addAction(mStandartStrategyAction);
 	mModesActions->addAction(mAccelerateStrategyAction);
 	mModesActions->setExclusive(true);
@@ -344,10 +346,10 @@ void GamepadForm::createMenu()
 	mEnglishLanguageAction->setChecked(true);
 
 	// Connecting languages to menu items
-	connect(mRussianLanguageAction, &QAction::triggered, this, [this, russian](){changeLanguage(russian);});
-	connect(mEnglishLanguageAction, &QAction::triggered, this, [this, english](){changeLanguage(english);});
-	connect(mFrenchLanguageAction, &QAction::triggered, this, [this, french](){changeLanguage(french);});
-	connect(mGermanLanguageAction, &QAction::triggered, this, [this, german](){changeLanguage(german);});
+	connect(mRussianLanguageAction, &QAction::triggered, this, [this, russian]() { changeLanguage(russian); });
+	connect(mEnglishLanguageAction, &QAction::triggered, this, [this, english]() { changeLanguage(english); });
+	connect(mFrenchLanguageAction, &QAction::triggered, this, [this, french]() { changeLanguage(french); });
+	connect(mGermanLanguageAction, &QAction::triggered, this, [this, german]() { changeLanguage(german); });
 
 	mAboutAction = new QAction(this);
 	connect(mAboutAction, &QAction::triggered, this, &GamepadForm::about);
@@ -435,14 +437,14 @@ bool GamepadForm::eventFilter(QObject *obj, QEvent *event)
 	Q_UNUSED(obj)
 
 	// Handle key press event for View
-	if(event->type() == QEvent::KeyPress) {
-		int pressedKey = (dynamic_cast<QKeyEvent *> (event))->key();
+	if (event->type() == QEvent::KeyPress) {
+		int pressedKey = (dynamic_cast<QKeyEvent *>(event))->key();
 		if (controlButtonsHash.keys().contains(pressedKey))
 			setButtonChecked(pressedKey, true);
 
-	} else if(event->type() == QEvent::KeyRelease) {
+	} else if (event->type() == QEvent::KeyRelease) {
 
-		QKeyEvent *keyEvent = dynamic_cast<QKeyEvent*>(event);
+		QKeyEvent *keyEvent = dynamic_cast<QKeyEvent *>(event);
 
 		auto releasedKey = keyEvent->key();
 		if (controlButtonsHash.keys().contains(releasedKey))
@@ -499,11 +501,9 @@ void GamepadForm::saveImageToClipboard(QVideoFrame buffer)
 #ifdef TRIK_USE_QT6
 			img = frame.toImage();
 #else
-			img = QImage(frame.bits(),
-						 frame.width(),
-						 frame.height(),
-						 // frame.bytesPerLine(),
-						 imageFormat);
+			img = QImage(frame.bits(), frame.width(), frame.height(),
+				// frame.bytesPerLine(),
+				imageFormat);
 #endif
 		} else {
 			int width = frame.width();
@@ -519,9 +519,10 @@ void GamepadForm::saveImageToClipboard(QVideoFrame buffer)
 			/// converting from yuv420 to rgb32
 			for (int i = 0; i < height; i++)
 				for (int j = 0; j < width; j++) {
-					int y = static_cast<int> (data[i * width + j]);
-					int u = static_cast<int> (data[(i / 2) * (width / 2) + (j / 2) + size]);
-					int v = static_cast<int> (data[(i / 2) * (width / 2) + (j / 2) + size + (size / 4)]);
+					int y = static_cast<int>(data[i * width + j]);
+					int u = static_cast<int>(data[(i / 2) * (width / 2) + (j / 2) + size]);
+					int v = static_cast<int>(
+						data[(i / 2) * (width / 2) + (j / 2) + size + (size / 4)]);
 
 					int r = y + int(1.13983 * (v - 128));
 					int g = y - int(0.39465 * (u - 128)) - int(0.58060 * (v - 128));
@@ -559,8 +560,7 @@ void GamepadForm::exit()
 
 void GamepadForm::changeEvent(QEvent *event)
 {
-	if (event->type() == QEvent::LanguageChange)
-	{
+	if (event->type() == QEvent::LanguageChange) {
 		mUi->retranslateUi(this);
 
 		retranslate();
@@ -571,7 +571,7 @@ void GamepadForm::changeEvent(QEvent *event)
 
 void GamepadForm::handleButtonPress(QWidget *widget)
 {
-	QPushButton *padButton = dynamic_cast<QPushButton *> (widget);
+	QPushButton *padButton = dynamic_cast<QPushButton *>(widget);
 	padButton->setChecked(true);
 	auto key = controlButtonsHash.key(padButton);
 	QKeyEvent keyEvent(QEvent::KeyPress, key, Qt::NoModifier);
@@ -580,7 +580,7 @@ void GamepadForm::handleButtonPress(QWidget *widget)
 
 void GamepadForm::handleButtonRelease(QWidget *widget)
 {
-	QPushButton *padButton = dynamic_cast<QPushButton *> (widget);
+	QPushButton *padButton = dynamic_cast<QPushButton *>(widget);
 	padButton->setChecked(false);
 	auto key = controlButtonsHash.key(padButton);
 	QKeyEvent keyEvent(QEvent::KeyRelease, key, Qt::NoModifier);
@@ -608,7 +608,6 @@ void GamepadForm::retranslate()
 	mTakeImageAction->setText(tr("&Screenshot to clipboard"));
 
 	mAboutAction->setText(tr("&About"));
-
 }
 
 void GamepadForm::changeLanguage(const QString &language)
@@ -624,6 +623,6 @@ void GamepadForm::changeLanguage(const QString &language)
 void GamepadForm::about()
 {
 	const QString title = tr("About TRIK Gamepad");
-	const QString about =  "TRIK Gamepad 2.1.0\n\n"+tr("This is desktop gamepad for TRIK robots.");
+	const QString about = "TRIK Gamepad 2.1.0\n\n" + tr("This is desktop gamepad for TRIK robots.");
 	QMessageBox::about(this, title, about);
 }
