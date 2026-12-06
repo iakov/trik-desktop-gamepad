@@ -60,7 +60,7 @@ signals:
 	void connectionFailed();
 
 private:
-	QTcpSocket *mSocket {};
-	QTimer *mKeepaliveTimer {};
+	QTcpSocket *mSocket {}; // Has ownership
+	QTimer *mKeepaliveTimer {}; // Has ownership
 	QSettings *mSettings; // No ownership
 };

@@ -114,7 +114,6 @@ void GamepadForm::setVideoController()
 	QPixmap pixmap(":/images/noVideoSign.png");
 	mUi->invalidMediaLabel->setPixmap(pixmap);
 
-	mUi->loadingMediaLabel->setVisible(false);
 	mUi->invalidMediaLabel->setVisible(false);
 }
 
@@ -257,7 +256,7 @@ void GamepadForm::setButtonChecked(const int &key, bool checkStatus)
 
 void GamepadForm::createConnection()
 {
-	for (auto &&button : controlButtonsHash) {
+	for (auto *button : controlButtonsHash) {
 		connect(button, &QPushButton::pressed, this, [this, button]() { handleButtonPress(button); });
 		connect(button, &QPushButton::released, this, [this, button]() { handleButtonRelease(button); });
 	}
@@ -383,13 +382,13 @@ void GamepadForm::createMenu()
 void GamepadForm::setButtonsEnabled(bool enabled)
 {
 	// Here we enable or disable pads and "magic buttons" depending on given parameter.
-	for (auto &&button : controlButtonsHash)
+	for (auto *button : controlButtonsHash)
 		button->setEnabled(enabled);
 }
 
 void GamepadForm::setButtonsCheckable(bool checkableStatus)
 {
-	for (auto &&button : controlButtonsHash)
+	for (auto *button : controlButtonsHash)
 		button->setCheckable(checkableStatus);
 }
 
@@ -492,7 +491,7 @@ void GamepadForm::dealWithApplicationState(Qt::ApplicationState state)
 {
 	if (state != Qt::ApplicationActive) {
 		strategy->reset();
-		for (auto &&button : controlButtonsHash)
+		for (auto *button : controlButtonsHash)
 			button->setChecked(false);
 	}
 }

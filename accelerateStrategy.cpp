@@ -159,16 +159,16 @@ void AccelerateStrategy::dealWithButtons(QKeyEvent *keyEvent)
 {
 	auto key = keyEvent->key();
 	if (keyEvent->type() == QEvent::KeyPress) {
-		QString command = QString("btn " + QString::number(digits.value(key)) + "\n");
+		QString command = QString("btn %1\n").arg(digits.value(key));
 		Q_EMIT commandPrepared(command);
 	}
 }
 
-void AccelerateStrategy::checkPower(int &power, int &cnt, QSet<Qt::Key> set)
+void AccelerateStrategy::checkPower(int &power, int &cnt, const QSet<Qt::Key> &set)
 {
 	if (power) {
 		bool contains = false;
-		for (auto key : set) {
+		for (const auto &key : set) {
 			contains = contains || mPressedKeys.contains(key);
 		}
 		if (!contains) {

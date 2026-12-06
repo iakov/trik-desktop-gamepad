@@ -56,7 +56,7 @@ void StandardStrategy::processEvent(QEvent *event)
 		// Handle 1 2 3 4 5 buttons
 		for (auto it = digits.constBegin(); it != digits.constEnd(); ++it) {
 			if (mPressedKeys.contains(it.key())) {
-				Q_EMIT commandPrepared(QString("btn " + QString::number(it.value()) + "\n"));
+				Q_EMIT commandPrepared(QString("btn %1\n").arg(it.value()));
 			}
 		}
 
