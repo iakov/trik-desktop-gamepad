@@ -32,6 +32,8 @@ void StandardStrategy::processEvent(QEvent *event)
 	if (event->type() == QKeyEvent::KeyPress) {
 		auto *keyEvent = dynamic_cast<QKeyEvent *>(event);
 		if (!keyEvent) return;
+		if (keyEvent->isAutoRepeat()) return;
+
 		auto key = keyEvent->key();
 		mPressedKeys += key;
 		// Handle W A S D buttons
@@ -64,6 +66,8 @@ void StandardStrategy::processEvent(QEvent *event)
 	} else if (event->type() == QKeyEvent::KeyRelease) {
 		auto *keyEvent = dynamic_cast<QKeyEvent *>(event);
 		if (!keyEvent) return;
+		if (keyEvent->isAutoRepeat()) return;
+
 		auto key = keyEvent->key();
 		// Handle key release event
 		QSet<int> pad1 = {Qt::Key_W, Qt::Key_A, Qt::Key_S, Qt::Key_D};

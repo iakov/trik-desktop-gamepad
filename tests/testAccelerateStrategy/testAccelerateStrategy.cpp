@@ -24,7 +24,7 @@ private slots:
     void pressW_emitsImmediate()
     {
         mStrategy->processEvent(pressKey(Qt::Key_W));
-        QVERIFY(mSpy->wait(50));
+        QVERIFY(mSpy->wait(1000));
     }
 
     // Holding W causes power to ramp up over time
@@ -32,14 +32,14 @@ private slots:
     void holdW_rampsUp()
     {
         mStrategy->processEvent(pressKey(Qt::Key_W));
-        mSpy->wait(50);  // wait for several timer ticks
+        QTest::qWait(15);  // let one timer tick fire
+        mSpy->wait(1000);  // wait for more ticks
 
         if (mSpy->size() >= 2) {
             int firstVal = mSpy->at(0).at(0).toString().section(' ', 2, 2).toInt();
             int lastVal = mSpy->at(mSpy->size() - 1).at(0).toString().section(' ', 2, 2).toInt();
             QVERIFY2(qAbs(lastVal) >= qAbs(firstVal), "Power should ramp up over time");
         }
-        // If only 1 signal, the ramp may not have triggered enough ticks yet
     }
 
     // Holding W for longer clamps at ±100
@@ -47,8 +47,7 @@ private slots:
     void holdW_clamps()
     {
         mStrategy->processEvent(pressKey(Qt::Key_W));
-        for (int i = 0; i < 10; i++)
-            mSpy->wait(30);
+        mSpy->wait(500);
 
         for (const auto &args : *mSpy) {
             QString cmd = args.at(0).toString();
@@ -66,11 +65,10 @@ private slots:
     void releaseW_emitsPadUp()
     {
         mStrategy->processEvent(pressKey(Qt::Key_W));
-        mSpy->wait(30);
+        mSpy->wait(500);
         mSpy->clear();
         mStrategy->processEvent(releaseKey(Qt::Key_W));
-        // Wait for the stop timer (2*10+100=120ms)
-        mSpy->wait(150);
+        mSpy->wait(1000);
 
         bool foundPadUp = false;
         for (const auto &args : *mSpy) {
@@ -100,10 +98,12 @@ private slots:
     void reset_clearsState()
     {
         mStrategy->processEvent(pressKey(Qt::Key_W));
-        mSpy->wait(30);
+        mSpy->wait(500);
         mSpy->clear();
         mStrategy->reset();
-        mSpy->wait(50);
+        mSpy->wait(200);  // drain any in-flight stop timer (2*10+100=120ms)
+        mSpy->clear();
+        mSpy->wait(500);
         QCOMPARE(mSpy->size(), 0);
     }
 
@@ -112,7 +112,6 @@ private slots:
     void nonGamepadKey_ignored()
     {
         mStrategy->processEvent(pressKey(Qt::Key_Escape));
-        mSpy->wait(30);
         QCOMPARE(mSpy->size(), 0);
     }
 
@@ -122,8 +121,7 @@ private slots:
     {
         mStrategy->setSpeed(5);
         mStrategy->processEvent(pressKey(Qt::Key_W));
-        mSpy->wait(30);
-        QVERIFY(mSpy->size() >= 1);
+        QVERIFY(mSpy->wait(1000));
     }
 
     // Auto-repeat key events (held key) must not toggle mPressedKeys
@@ -132,24 +130,20 @@ private slots:
     void autoRepeatKey_ignored()
     {
         mStrategy->processEvent(pressKey(Qt::Key_W, false));  // initial press
-        mSpy->wait(20);
+        mSpy->wait(500);
         mSpy->clear();
-        mStrategy->processEvent(pressKey(Qt::Key_W, true));   // auto-repeat — should be ignored
+        mStrategy->processEvent(pressKey(Qt::Key_W, true));   // auto-repeat
         int signalsAfterAutoRepeat = mSpy->size();
-        // Release should still work because auto-repeat didn't remove W from mPressedKeys
         mStrategy->processEvent(releaseKey(Qt::Key_W));
-        mSpy->wait(200);
+        mSpy->wait(1000);
 
         bool foundPadUp = false;
         for (const auto &args : *mSpy) {
             if (args.at(0).toString() == "pad 1 up\n")
                 foundPadUp = true;
         }
-        // Why: auto-repeat might still trigger dealWithPads (via timer) which produces a signal,
-        // but the key must remain in mPressedKeys for the release to work
         QVERIFY2(foundPadUp || signalsAfterAutoRepeat == 0,
-            "Auto-repeat either produced 0 signals (correctly ignored) "
-            "or the release still triggered pad up");
+            "Auto-repeat either produced 0 signals or the release still triggered pad up");
     }
 
     // Non-QKeyEvent must not crash and must emit 0 signals

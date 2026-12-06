@@ -155,7 +155,7 @@ private slots:
         QCOMPARE(mSpy->size(), 0);
     }
 
-    // Non-QKeyEvent must not crash and must emit 0 signals
+// Non-QKeyEvent must not crash and must emit 0 signals
     void standardStrategy_nonKeyEvent_noCrash()
     {
         StandardStrategy strategy;
@@ -164,6 +164,22 @@ private slots:
             Qt::LeftButton, Qt::NoButton, Qt::NoModifier);
         strategy.processEvent(&mouseEvent);
         QCOMPARE(spy.size(), 0);
+    }
+
+    // Auto-repeat key events (held key) must not toggle mPressedKeys
+    // why: Qt sends KeyPress with isAutoRepeat=true when a key is held;
+    //      adding to mPressedKeys on these would corrupt state
+    void autoRepeatKey_ignored()
+    {
+        mStrategy->processEvent(pressKey(Qt::Key_W, false));  // initial press
+        QCOMPARE(lastCommand(), QString("pad 1 0 100 \n"));
+        mSpy->clear();
+        mStrategy->processEvent(pressKey(Qt::Key_W, true));   // auto-repeat — must be ignored
+        QCOMPARE(mSpy->size(), 0);  // no new command from auto-repeat
+        // Release should still work because auto-repeat didn't corrupt state
+        mStrategy->processEvent(releaseKey(Qt::Key_W));
+        QCOMPARE(mSpy->size(), 1);
+        QCOMPARE(lastCommand(), QString("pad 1 up\n"));
     }
 
 private:
