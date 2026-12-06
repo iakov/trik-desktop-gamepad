@@ -174,7 +174,7 @@ Buttons disabled.</source>
         <translation>Не удалось подключиться к роботу</translation>
     </message>
     <message>
-        <location line="+371"/>
+        <location line="+377"/>
         <source>&amp;Connection</source>
         <translation>&amp;Соединение</translation>
     </message>
@@ -258,7 +258,7 @@ Buttons disabled.</source>
         <translation>&amp;О программе</translation>
     </message>
     <message>
-        <location line="+16"/>
+        <location line="+17"/>
         <source>This is desktop gamepad for TRIK robots.</source>
         <translation>Это десктопный пульт управления для роботов ТРИК.</translation>
     </message>

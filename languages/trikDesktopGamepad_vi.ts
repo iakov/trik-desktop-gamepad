@@ -140,7 +140,7 @@
         <translation>Không thể kết nối với robot</translation>
     </message>
     <message>
-        <location line="+371"/>
+        <location line="+377"/>
         <source>&amp;Connection</source>
         <translation>&amp;Kết nối</translation>
     </message>
@@ -220,7 +220,7 @@
         <translation>&amp;Giới thiệu</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+16"/>
         <source>About TRIK Gamepad</source>
         <translation>Giới thiệu TRIK Gamepad</translation>
     </message>

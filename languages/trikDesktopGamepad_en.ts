@@ -170,7 +170,7 @@ Buttons disabled.</translation>
         <translation>Failed to connect to robot</translation>
     </message>
     <message>
-        <location line="+371"/>
+        <location line="+377"/>
         <source>&amp;Connection</source>
         <translation>&amp;Connection</translation>
     </message>
@@ -254,7 +254,7 @@ Buttons disabled.</translation>
         <translation>&amp;About</translation>
     </message>
     <message>
-        <location line="+16"/>
+        <location line="+17"/>
         <source>This is desktop gamepad for TRIK robots.</source>
         <translation>This is desktop gamepad for TRIK robots.</translation>
     </message>

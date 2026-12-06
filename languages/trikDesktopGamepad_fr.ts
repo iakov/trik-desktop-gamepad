@@ -176,7 +176,7 @@ Boutons activés.</translation>
         <translation>Impossible de se connecter au robot</translation>
     </message>
     <message>
-        <location line="+371"/>
+        <location line="+377"/>
         <source>&amp;Connection</source>
         <translation>&amp;Connexion</translation>
     </message>
@@ -260,7 +260,7 @@ Boutons activés.</translation>
         <translation>&amp;À propos</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+16"/>
         <source>About TRIK Gamepad</source>
         <translation>A propos de TRIK Gamepad</translation>
     </message>
