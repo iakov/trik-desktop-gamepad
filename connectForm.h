@@ -33,9 +33,6 @@ class ConnectForm : public QDialog
 public:
 	/// Constructor.
 	ConnectForm(ConnectionManager *connectionManager, QSettings *settings, QWidget *parent = nullptr);
-
-	/// Constructor that gets the previous entered values or default values
-	ConnectForm(ConnectionManager *manager, QWidget *parent);
 	~ConnectForm() override = default;
 
 private slots:

@@ -86,7 +86,7 @@ void AccelerateStrategy::stopPads(int padNumber)
 	switch (padNumber) {
 	case 1:
 		powers[X1] = powers[Y1] = 0;
-		cntPowers[X1] = cntPowers[X1] = 0;
+		cntPowers[X1] = cntPowers[Y1] = 0;
 		pad1WasActive = false;
 		Q_EMIT commandPrepared(padUp.arg(1));
 		break;

@@ -176,7 +176,7 @@ private:
 
 	/// Mode actions
 	QAction *mStandardStrategyAction {nullptr}; // Has ownership
-	QAction *mAccelerateStrategyAction {nullptr}; // TODO [Doesn't have | Has] ownership
+	QAction *mAccelerateStrategyAction {nullptr}; // Has ownership
 
 	QActionGroup *mModesActions {nullptr}; // Has ownership
 
@@ -184,7 +184,7 @@ private:
 	QTranslator *mTranslator {nullptr}; // Has ownership
 
 	/// object that encapsulates logic with commands
-	Strategy *strategy {nullptr}; // Doesn't have ownership
+	Strategy *strategy {nullptr}; // Has ownership
 
 	QHash<int, QPushButton *> controlButtonsHash;
 
