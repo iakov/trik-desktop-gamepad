@@ -1,0 +1,11 @@
+# UBSan suppressions for trik-desktop-gamepad
+# Suppress known false positives in Qt and system libraries.
+# Format: fun:<mangled_function_name> or src:<source_pattern>
+
+# Qt5 QFlags internals — undefined behavior in std::underlying_type with incomplete types
+# These are harmless Qt5 internal patterns that Qt fixed in later versions.
+fun:_ZN6QFlagsIIN2Qt17KeyboardModifierEEC1Ev
+fun:_ZN6QFlagsIIN2Qt17KeyboardModifierEEC2Ev
+
+# QVideoProbe internals — alignment or vtable issues in Qt5.15
+src:*qvideoprobe*
