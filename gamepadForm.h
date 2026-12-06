@@ -24,7 +24,6 @@
 
 #include <QWidget>
 #include <QMenuBar>
-#include <QTcpSocket>
 #include <QTranslator>
 #include <QShortcut>
 #include <QMovie>
@@ -145,41 +144,41 @@ private:
 	Ui::GamepadForm *mUi;
 
 	/// For opening dialog from gamepadForm
-	ConnectForm *mMyNewConnectForm {nullptr}; // TODO [Doesn't have | Has] ownership
+	ConnectForm *mMyNewConnectForm {nullptr}; // Has ownership
 
 	/// For creating menu bar
-	QMenuBar *mMenuBar {nullptr}; // TODO [Doesn't have | Has] ownership
+	QMenuBar *mMenuBar {nullptr}; // Has ownership
 
 	/// For creating connection menu
-	QMenu *mConnectionMenu {nullptr}; // TODO [Doesn't have | Has] ownership
-	QMenu *mLanguageMenu {nullptr}; // TODO [Doesn't have | Has] ownership
-	QMenu *mImageMenu {nullptr}; // TODO [Doesn't have | Has] ownership
+	QMenu *mConnectionMenu {nullptr}; // Has ownership
+	QMenu *mLanguageMenu {nullptr}; // Has ownership
+	QMenu *mImageMenu {nullptr}; // Has ownership
 
-	QMenu *mModeMenu {nullptr}; // TODO [Doesn't have | Has] ownership
+	QMenu *mModeMenu {nullptr}; // Has ownership
 
 	/// Menu actions
-	QAction *mConnectAction {nullptr}; // TODO [Doesn't have | Has] ownership
-	QAction *mExitAction {nullptr}; // TODO [Doesn't have | Has] ownership
-	QAction *mAboutAction {nullptr}; // TODO [Doesn't have | Has] ownership
+	QAction *mConnectAction {nullptr}; // Has ownership
+	QAction *mExitAction {nullptr}; // Has ownership
+	QAction *mAboutAction {nullptr}; // Has ownership
 
 	/// Languages actions
-	QAction *mRussianLanguageAction {nullptr}; // TODO [Doesn't have | Has] ownership
-	QAction *mEnglishLanguageAction {nullptr}; // TODO [Doesn't have | Has] ownership
-	QAction *mFrenchLanguageAction {nullptr}; // TODO [Doesn't have | Has] ownership
-	QAction *mGermanLanguageAction {nullptr}; // TODO [Doesn't have | Has] ownership
-	QAction *mSpanishLanguageAction {nullptr}; // TODO [Doesn't have | Has] ownership
-	QAction *mVietnameseLanguageAction {nullptr}; // TODO [Doesn't have | Has] ownership
+	QAction *mRussianLanguageAction {nullptr}; // Has ownership
+	QAction *mEnglishLanguageAction {nullptr}; // Has ownership
+	QAction *mFrenchLanguageAction {nullptr}; // Has ownership
+	QAction *mGermanLanguageAction {nullptr}; // Has ownership
+	QAction *mSpanishLanguageAction {nullptr}; // Has ownership
+	QAction *mVietnameseLanguageAction {nullptr}; // Has ownership
 
-	QActionGroup *mLanguages {nullptr}; // TODO [Doesn't have | Has] ownership
+	QActionGroup *mLanguages {nullptr}; // Has ownership
 
 	/// Image Actions
-	QAction *mTakeImageAction {nullptr}; // TODO [Doesn't have | Has] ownership
+	QAction *mTakeImageAction {nullptr}; // Has ownership
 
 	/// Mode actions
-	QAction *mStandartStrategyAction {nullptr}; // TODO [Doesn't have | Has] ownership
+	QAction *mStandardStrategyAction {nullptr}; // Has ownership
 	QAction *mAccelerateStrategyAction {nullptr}; // TODO [Doesn't have | Has] ownership
 
-	QActionGroup *mModesActions {nullptr}; // TODO [Doesn't have | Has] ownership
+	QActionGroup *mModesActions {nullptr}; // Has ownership
 
 	/// For setting up translator in app
 	QTranslator *mTranslator {nullptr}; // Has ownership
@@ -189,7 +188,7 @@ private:
 
 	QHash<int, QPushButton *> controlButtonsHash;
 
-	QShortcut *shortcut {nullptr}; // TODO [Doesn't have | Has] ownership
+	QShortcut *shortcut {nullptr}; // Has ownership
 	/// For changing language whem another language was chosen
 	void retranslate();
 
@@ -199,16 +198,16 @@ private:
 	/// Class that handles network communication with TRIK.
 	ConnectionManager *connectionManager {}; // Ownership is passed to the thread
 	QThread thread;
-	QMediaPlayer *player {nullptr}; // TODO [Doesn't have | Has] ownership
-	QVideoWidget *videoWidget {nullptr}; // TODO [Doesn't have | Has] ownership
+	QMediaPlayer *player {nullptr}; // Has ownership
+	QVideoWidget *videoWidget {nullptr}; // Has ownership
 	QMovie movie;
 
 	QClipboard *clipboard {nullptr}; //Doesn't have ownership
 
 #ifdef TRIK_USE_QT6
-	QVideoSink *sink {nullptr}; // TODO [Doesn't have | Has] ownership
+	QVideoSink *sink {nullptr}; // Has ownership
 #else
-	QVideoProbe *probe {nullptr}; // TODO [Doesn't have | Has] ownership
+	QVideoProbe *probe {nullptr}; // Has ownership
 #endif
 
 	bool isFrameNecessary {};

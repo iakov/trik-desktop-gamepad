@@ -18,8 +18,6 @@
 #pragma once
 
 #include <QtNetwork/QTcpSocket>
-#include <QtCore/QIODevice>
-#include <QScopedPointer>
 #include <QTimer>
 #include <QSettings>
 

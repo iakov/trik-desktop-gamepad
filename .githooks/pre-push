@@ -1,0 +1,42 @@
+#!/bin/bash
+# Pre-push hook — guardrail against common mistakes
+set -u
+
+# ---- Check 1: Run pre-commit hooks (formatting, structure, clang-tidy) ----
+if command -v pre-commit &>/dev/null && [ -f .pre-commit-config.yaml ]; then
+	if ! pre-commit run --all-files 2>/dev/null; then
+		echo "ERROR: pre-commit hooks failed. Fix the issues above before pushing."
+		echo "Run: pre-commit run --all-files"
+		exit 1
+	fi
+fi
+
+# ---- Check 2: No gitignored files in the commit ----
+ignored_staged=$(git diff --cached --name-only --ignore-cached 2>/dev/null | grep -v "^$" || true)
+if [ -n "$ignored_staged" ]; then
+	echo "ERROR: Attempting to commit gitignored files:"
+	echo "$ignored_staged"
+	echo "These files are gitignored and must not be committed."
+	echo "Unstage them with: git reset -- <file>"
+	exit 1
+fi
+
+# ---- Check 2: No .tmp/ files in the commit ----
+tmp_files=$(git diff --cached --name-only | grep "^\.tmp/" || true)
+if [ -n "$tmp_files" ]; then
+	echo "ERROR: Attempting to commit files from .tmp/ directory:"
+	echo "$tmp_files"
+	echo "Files in .tmp/ are temporary and must not be committed."
+	exit 1
+fi
+
+# ---- Check 3: No new untracked doc files (README, .md outside tracked paths) ----
+# Only warn, don't block — docs can be intentional
+new_docs=$(git diff --cached --name-only --diff-filter=A | grep -i '\.md$' || true)
+if [ -n "$new_docs" ]; then
+	echo "WARNING: New documentation files in this push:"
+	echo "$new_docs"
+	echo "Verify these are intended to be in the repository."
+fi
+
+exit 0
