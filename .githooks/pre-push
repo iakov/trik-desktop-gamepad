@@ -2,7 +2,16 @@
 # Pre-push hook — guardrail against common mistakes
 set -u
 
-# ---- Check 1: No gitignored files in the commit ----
+# ---- Check 1: Run pre-commit hooks (formatting, structure, clang-tidy) ----
+if command -v uv &>/dev/null && [ -f .pre-commit-config.yaml ]; then
+	if ! uv run --with pre-commit pre-commit run --all-files 2>/dev/null; then
+		echo "ERROR: pre-commit hooks failed. Fix the issues above before pushing."
+		echo "Run: uv run --with pre-commit pre-commit run --all-files"
+		exit 1
+	fi
+fi
+
+# ---- Check 2: No gitignored files in the commit ----
 ignored_staged=$(git diff --cached --name-only --ignore-cached 2>/dev/null | grep -v "^$" || true)
 if [ -n "$ignored_staged" ]; then
 	echo "ERROR: Attempting to commit gitignored files:"
