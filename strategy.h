@@ -22,7 +22,7 @@
 #include <QtCore/QVector>
 
 /// is used to get needed instance
-enum class Strategies { standartStrategy = 0, accelerateStrategy, TOTAL };
+enum class Strategies { standardStrategy = 0, accelerateStrategy, TOTAL };
 
 /// class that generates commands
 class Strategy : public QObject

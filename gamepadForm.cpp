@@ -21,8 +21,6 @@
 
 #include <QtWidgets/QMessageBox>
 #include <QtGui/QKeyEvent>
-
-#include <QtNetwork/QNetworkRequest>
 #include <QtGui/QFontDatabase>
 
 #ifdef TRIK_USE_QT6
@@ -32,7 +30,7 @@
 
 GamepadForm::GamepadForm()
 	: mUi(new Ui::GamepadForm())
-	, strategy(Strategy::getStrategy(Strategies::standartStrategy, this))
+	, strategy(Strategy::getStrategy(Strategies::standardStrategy, this))
 	, mSettings(QSettings::Format::NativeFormat, QSettings::Scope::UserScope, "CyberTech Labs", "desktop-gamepad")
 {
 	mUi->setupUi(this);
@@ -315,16 +313,16 @@ void GamepadForm::createMenu()
 	connect(mExitAction, &QAction::triggered, this, &GamepadForm::exit);
 
 	mModesActions = new QActionGroup(this);
-	mStandartStrategyAction = new QAction(this);
+	mStandardStrategyAction = new QAction(this);
 	mAccelerateStrategyAction = new QAction(this);
-	mStandartStrategyAction->setCheckable(true);
+	mStandardStrategyAction->setCheckable(true);
 	mAccelerateStrategyAction->setCheckable(true);
-	mStandartStrategyAction->setChecked(true);
-	connect(mStandartStrategyAction, &QAction::triggered, this,
-		[this]() { changeMode(Strategies::standartStrategy); });
+	mStandardStrategyAction->setChecked(true);
+	connect(mStandardStrategyAction, &QAction::triggered, this,
+		[this]() { changeMode(Strategies::standardStrategy); });
 	connect(mAccelerateStrategyAction, &QAction::triggered, this,
 		[this]() { changeMode(Strategies::accelerateStrategy); });
-	mModesActions->addAction(mStandartStrategyAction);
+	mModesActions->addAction(mStandardStrategyAction);
 	mModesActions->addAction(mAccelerateStrategyAction);
 	mModesActions->setExclusive(true);
 
@@ -367,7 +365,7 @@ void GamepadForm::createMenu()
 	mConnectionMenu->addAction(mConnectAction);
 	mConnectionMenu->addAction(mExitAction);
 
-	mModeMenu->addAction(mStandartStrategyAction);
+	mModeMenu->addAction(mStandardStrategyAction);
 	mModeMenu->addAction(mAccelerateStrategyAction);
 
 	mLanguageMenu->addAction(mRussianLanguageAction);
@@ -614,7 +612,7 @@ void GamepadForm::retranslate()
 	mConnectAction->setText(tr("&Connect"));
 	mExitAction->setText(tr("&Exit"));
 
-	mStandartStrategyAction->setText(tr("&Simple"));
+	mStandardStrategyAction->setText(tr("&Simple"));
 	mAccelerateStrategyAction->setText(tr("&Accelerate"));
 
 	mRussianLanguageAction->setText(tr("&Russian"));

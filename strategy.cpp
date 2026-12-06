@@ -29,14 +29,11 @@ void Strategy::reset()
 Strategy *Strategy::getStrategy(Strategies type, QObject *parent)
 {
 	switch (type) {
-	case Strategies::standartStrategy:
+	case Strategies::standardStrategy:
 		return new StandardStrategy(parent);
-		break;
 	case Strategies::accelerateStrategy:
 		return new AccelerateStrategy(300, parent);
-		break;
 	default:
 		return nullptr;
-		break;
 	}
 }
