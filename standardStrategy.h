@@ -25,6 +25,7 @@
 /// class that generates commands from pad only with max/min values
 class StandardStrategy : public Strategy
 {
+	Q_OBJECT
 public:
 	/// Create new object for this strategy
 	explicit StandardStrategy(QObject *parent = nullptr);
