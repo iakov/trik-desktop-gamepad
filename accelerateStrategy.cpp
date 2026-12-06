@@ -53,6 +53,7 @@ void AccelerateStrategy::processEvent(QEvent *event)
 	int eventType = event->type();
 	if (eventType == QEvent::KeyPress || eventType == QEvent::KeyRelease) {
 		auto keyEvent = dynamic_cast<QKeyEvent *>(event);
+		if (!keyEvent) return;
 		auto key = static_cast<Qt::Key>(keyEvent->key());
 		QSet<int> allKeys = pad1 + pad2 + magicButtons;
 		if (allKeys.contains(key)) {

@@ -450,17 +450,21 @@ bool GamepadForm::eventFilter(QObject *obj, QEvent *event)
 
 	// Handle key press event for View
 	if (event->type() == QEvent::KeyPress) {
-		int pressedKey = (dynamic_cast<QKeyEvent *>(event))->key();
-		if (controlButtonsHash.contains(pressedKey))
-			setButtonChecked(pressedKey, true);
+		auto *keyEvent = dynamic_cast<QKeyEvent *>(event);
+		if (keyEvent) {
+			int pressedKey = keyEvent->key();
+			if (controlButtonsHash.contains(pressedKey))
+				setButtonChecked(pressedKey, true);
+		}
 
 	} else if (event->type() == QEvent::KeyRelease) {
 
-		QKeyEvent *keyEvent = dynamic_cast<QKeyEvent *>(event);
-
-		auto releasedKey = keyEvent->key();
-		if (controlButtonsHash.contains(releasedKey))
-			setButtonChecked(releasedKey, false);
+		auto *keyEvent = dynamic_cast<QKeyEvent *>(event);
+		if (keyEvent) {
+			auto releasedKey = keyEvent->key();
+			if (controlButtonsHash.contains(releasedKey))
+				setButtonChecked(releasedKey, false);
+		}
 	}
 
 	// delegating events to Command-generating-strategy
@@ -584,6 +588,7 @@ void GamepadForm::changeEvent(QEvent *event)
 void GamepadForm::handleButtonPress(QWidget *widget)
 {
 	QPushButton *padButton = dynamic_cast<QPushButton *>(widget);
+	if (!padButton) return;
 	padButton->setChecked(true);
 	auto key = controlButtonsHash.key(padButton);
 	QKeyEvent keyEvent(QEvent::KeyPress, key, Qt::NoModifier);
@@ -593,6 +598,7 @@ void GamepadForm::handleButtonPress(QWidget *widget)
 void GamepadForm::handleButtonRelease(QWidget *widget)
 {
 	QPushButton *padButton = dynamic_cast<QPushButton *>(widget);
+	if (!padButton) return;
 	padButton->setChecked(false);
 	auto key = controlButtonsHash.key(padButton);
 	QKeyEvent keyEvent(QEvent::KeyRelease, key, Qt::NoModifier);
@@ -626,6 +632,7 @@ void GamepadForm::retranslate()
 
 void GamepadForm::changeLanguage(const QString &language)
 {
+	delete mTranslator;
 	mTranslator = new QTranslator(this);
 	if (!mTranslator->load(language)) {
 		qDebug() << "Failed to load translations for" << language;

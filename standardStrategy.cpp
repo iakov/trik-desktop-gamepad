@@ -30,7 +30,9 @@ void StandardStrategy::processEvent(QEvent *event)
 	int resultingPowerY2 = 0;
 
 	if (event->type() == QKeyEvent::KeyPress) {
-		auto key = (dynamic_cast<QKeyEvent *>(event))->key();
+		auto *keyEvent = dynamic_cast<QKeyEvent *>(event);
+		if (!keyEvent) return;
+		auto key = keyEvent->key();
 		mPressedKeys += key;
 		// Handle W A S D buttons
 		resultingPowerX1 =
@@ -60,7 +62,9 @@ void StandardStrategy::processEvent(QEvent *event)
 		}
 
 	} else if (event->type() == QKeyEvent::KeyRelease) {
-		auto key = (dynamic_cast<QKeyEvent *>(event))->key();
+		auto *keyEvent = dynamic_cast<QKeyEvent *>(event);
+		if (!keyEvent) return;
+		auto key = keyEvent->key();
 		// Handle key release event
 		QSet<int> pad1 = {Qt::Key_W, Qt::Key_A, Qt::Key_S, Qt::Key_D};
 		QSet<int> pad2 = {Qt::Key_Left, Qt::Key_Right, Qt::Key_Up, Qt::Key_Down};
