@@ -26,7 +26,6 @@
 #include <QMenuBar>
 #include <QTcpSocket>
 #include <QTranslator>
-#include <QSignalMapper>
 #include <QShortcut>
 #include <QMovie>
 #include <QThread>

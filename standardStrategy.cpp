@@ -64,11 +64,12 @@ void StandardStrategy::processEvent(QEvent *event)
 		// Handle key release event
 		QSet<int> pad1 = {Qt::Key_W, Qt::Key_A, Qt::Key_S, Qt::Key_D};
 		QSet<int> pad2 = {Qt::Key_Left, Qt::Key_Right, Qt::Key_Up, Qt::Key_Down};
+		bool wasPressed = mPressedKeys.contains(key);
 		mPressedKeys -= key;
 
-		if (pad1.contains(key)) {
+		if (wasPressed && pad1.contains(key)) {
 			Q_EMIT commandPrepared(QString("pad 1 up\n"));
-		} else if (pad2.contains(key)) {
+		} else if (wasPressed && pad2.contains(key)) {
 			Q_EMIT commandPrepared(QString("pad 2 up\n"));
 		}
 	}

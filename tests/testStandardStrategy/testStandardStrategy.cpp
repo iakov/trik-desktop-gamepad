@@ -145,26 +145,21 @@ private slots:
         QCOMPARE(mSpy->size(), 0);
     }
 
-    // reset() clears mPressedKeys, but does NOT affect release behavior.
-    // why: release unconditionally emits "pad N up" for any pad key, regardless of state.
-    // This is a known simplification: release checks the key set, not pressed state.
+    // reset() clears mPressedKeys, so release after reset emits nothing.
     void reset_clearsState()
     {
         mStrategy->processEvent(pressKey(Qt::Key_W));
         mSpy->clear();
         mStrategy->reset();
         mStrategy->processEvent(releaseKey(Qt::Key_W));
-        QCOMPARE(mSpy->size(), 1);
-        QCOMPARE(lastCommand(), QString("pad 1 up\n"));
+        QCOMPARE(mSpy->size(), 0);
     }
 
-    // Release always emits "pad N up" for any pad 1 key, even without prior press.
-    // why: release unconditionally maps key to pad set, ignoring pressed state.
+    // Release of an unpressed key emits nothing.
     void releaseUnpressedKey_noOp()
     {
         mStrategy->processEvent(releaseKey(Qt::Key_W));
-        QCOMPARE(mSpy->size(), 1);
-        QCOMPARE(lastCommand(), QString("pad 1 up\n"));
+        QCOMPARE(mSpy->size(), 0);
     }
 
 private:

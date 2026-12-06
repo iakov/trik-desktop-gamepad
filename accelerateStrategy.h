@@ -20,7 +20,6 @@
 #include "strategy.h"
 
 #include <QtCore/QTimer>
-#include <QtCore/QSignalMapper>
 
 /// class that generates commands from pad with various values depending on time a key is pressed
 class AccelerateStrategy : public Strategy
