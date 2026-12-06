@@ -54,9 +54,6 @@ void StandardStrategy::processEvent(QEvent *event)
 		}
 
 		// Handle 1 2 3 4 5 buttons
-		QMap<int, int> digits = {{Qt::Key_1, 1}, {Qt::Key_2, 2}, {Qt::Key_3, 3}, {Qt::Key_4, 4},
-			{Qt::Key_5, 5}};
-
 		for (auto it = digits.constBegin(); it != digits.constEnd(); ++it) {
 			if (mPressedKeys.contains(it.key())) {
 				Q_EMIT commandPrepared(QString("btn " + QString::number(it.value()) + "\n"));
@@ -70,8 +67,6 @@ void StandardStrategy::processEvent(QEvent *event)
 
 		auto key = keyEvent->key();
 		// Handle key release event
-		QSet<int> pad1 = {Qt::Key_W, Qt::Key_A, Qt::Key_S, Qt::Key_D};
-		QSet<int> pad2 = {Qt::Key_Left, Qt::Key_Right, Qt::Key_Up, Qt::Key_Down};
 		bool wasPressed = mPressedKeys.contains(key);
 		mPressedKeys -= key;
 

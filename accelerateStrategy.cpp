@@ -37,6 +37,7 @@ AccelerateStrategy::AccelerateStrategy(int currentSpeed, QObject *parent)
 	pad1 = {Qt::Key_W, Qt::Key_A, Qt::Key_S, Qt::Key_D};
 	pad2 = {Qt::Key_Left, Qt::Key_Right, Qt::Key_Up, Qt::Key_Down};
 	magicButtons = {Qt::Key_1, Qt::Key_2, Qt::Key_3, Qt::Key_4, Qt::Key_5};
+	allKeys = pad1 + pad2 + magicButtons;
 
 	powers = {{X1, 0}, {Y1, 0}, {X2, 0}, {Y2, 0}};
 
@@ -55,7 +56,6 @@ void AccelerateStrategy::processEvent(QEvent *event)
 		auto keyEvent = dynamic_cast<QKeyEvent *>(event);
 		if (!keyEvent) return;
 		auto key = static_cast<Qt::Key>(keyEvent->key());
-		QSet<int> allKeys = pad1 + pad2 + magicButtons;
 		if (allKeys.contains(key)) {
 			if (!workTimer.isActive())
 				workTimer.start(speed);
@@ -116,8 +116,8 @@ void AccelerateStrategy::dealWithPads()
 				stopTimerForPad1.start(2 * speed + 100);
 				isSomeKeyFromPad1 = true;
 				pad1WasActive = true;
-				Power index = indices[pad1Key];
-				powers[index] = std::max(-100, std::min(100, powers[index] + additions[pad1Key]));
+				Power index = indices.value(pad1Key);
+				powers[index] = std::max(-100, std::min(100, powers[index] + additions.value(pad1Key)));
 				cntPowers[index] = 0;
 			}
 		}
@@ -138,8 +138,8 @@ void AccelerateStrategy::dealWithPads()
 				stopTimerForPad2.start(2 * speed + 100);
 				isSomeKeyFromPad2 = true;
 				pad2WasActive = true;
-				Power index = indices[pad2Key];
-				powers[index] = std::max(-100, std::min(100, powers[index] + additions[pad2Key]));
+				Power index = indices.value(pad2Key);
+				powers[index] = std::max(-100, std::min(100, powers[index] + additions.value(pad2Key)));
 				cntPowers[index] = 0;
 			}
 		}
@@ -157,11 +157,9 @@ void AccelerateStrategy::dealWithPads()
 
 void AccelerateStrategy::dealWithButtons(QKeyEvent *keyEvent)
 {
-	QMap<int, int> digits = {{Qt::Key_1, 1}, {Qt::Key_2, 2}, {Qt::Key_3, 3}, {Qt::Key_4, 4}, {Qt::Key_5, 5}};
-
 	auto key = keyEvent->key();
 	if (keyEvent->type() == QEvent::KeyPress) {
-		QString command = QString("btn " + QString::number(digits[key]) + "\n");
+		QString command = QString("btn " + QString::number(digits.value(key)) + "\n");
 		Q_EMIT commandPrepared(command);
 	}
 }

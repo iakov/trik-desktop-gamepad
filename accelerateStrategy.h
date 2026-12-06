@@ -50,6 +50,9 @@ private:
 
 	enum Power { X1 = 0, Y1, X2, Y2 };
 
+	inline static const QMap<int, int> digits {{Qt::Key_1, 1}, {Qt::Key_2, 2}, {Qt::Key_3, 3},
+		{Qt::Key_4, 4}, {Qt::Key_5, 5}};
+
 	/// checks if some key from set was pressed no longer than 1 tact
 	void checkPower(int &power, int &cnt, QSet<Qt::Key> set);
 	QMap<Power, int> powers;
@@ -67,6 +70,7 @@ private:
 	QSet<int> pad1;
 	QSet<int> pad2;
 	QSet<int> magicButtons;
+	QSet<int> allKeys;
 	QTimer workTimer;
 
 	/// defines period of time to check dealWithPads
