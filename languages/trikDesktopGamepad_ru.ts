@@ -169,12 +169,12 @@ Buttons disabled.</source>
 Кнопки выключены.</translation>
     </message>
     <message>
-        <location filename="../gamepadForm.cpp" line="+231"/>
+        <location filename="../gamepadForm.cpp" line="+232"/>
         <source>Couldn&apos;t connect to robot</source>
         <translation>Не удалось подключиться к роботу</translation>
     </message>
     <message>
-        <location line="+377"/>
+        <location line="+378"/>
         <source>&amp;Connection</source>
         <translation>&amp;Соединение</translation>
     </message>

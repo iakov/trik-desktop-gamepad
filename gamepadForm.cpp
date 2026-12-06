@@ -51,6 +51,7 @@ GamepadForm::GamepadForm()
 
 GamepadForm::~GamepadForm()
 {
+	connectionManager->deleteLater();
 	thread.quit();
 	thread.wait();
 
@@ -562,6 +563,7 @@ void GamepadForm::requestImage()
 
 void GamepadForm::openConnectDialog()
 {
+	delete mMyNewConnectForm;
 	mMyNewConnectForm = new ConnectForm(connectionManager, &mSettings, this);
 	connect(mMyNewConnectForm, &ConnectForm::newConnectionParameters, this, &GamepadForm::newConnectionParameters);
 	mMyNewConnectForm->show();
@@ -585,7 +587,7 @@ void GamepadForm::changeEvent(QEvent *event)
 
 void GamepadForm::handleButtonPress(QWidget *widget)
 {
-	QPushButton *padButton = dynamic_cast<QPushButton *>(widget);
+	QPushButton *padButton = qobject_cast<QPushButton *>(widget);
 	if (!padButton) return;
 	padButton->setChecked(true);
 	auto key = controlButtonsHash.key(padButton);
@@ -595,7 +597,7 @@ void GamepadForm::handleButtonPress(QWidget *widget)
 
 void GamepadForm::handleButtonRelease(QWidget *widget)
 {
-	QPushButton *padButton = dynamic_cast<QPushButton *>(widget);
+	QPushButton *padButton = qobject_cast<QPushButton *>(widget);
 	if (!padButton) return;
 	padButton->setChecked(false);
 	auto key = controlButtonsHash.key(padButton);
