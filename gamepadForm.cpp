@@ -385,13 +385,13 @@ void GamepadForm::createMenu()
 void GamepadForm::setButtonsEnabled(bool enabled)
 {
 	// Here we enable or disable pads and "magic buttons" depending on given parameter.
-	for (auto &&button : controlButtonsHash.values())
+	for (auto &&button : controlButtonsHash)
 		button->setEnabled(enabled);
 }
 
 void GamepadForm::setButtonsCheckable(bool checkableStatus)
 {
-	for (auto &&button : controlButtonsHash.values())
+	for (auto &&button : controlButtonsHash)
 		button->setCheckable(checkableStatus);
 }
 
@@ -451,7 +451,7 @@ bool GamepadForm::eventFilter(QObject *obj, QEvent *event)
 	// Handle key press event for View
 	if (event->type() == QEvent::KeyPress) {
 		int pressedKey = (dynamic_cast<QKeyEvent *>(event))->key();
-		if (controlButtonsHash.keys().contains(pressedKey))
+		if (controlButtonsHash.contains(pressedKey))
 			setButtonChecked(pressedKey, true);
 
 	} else if (event->type() == QEvent::KeyRelease) {
@@ -459,7 +459,7 @@ bool GamepadForm::eventFilter(QObject *obj, QEvent *event)
 		QKeyEvent *keyEvent = dynamic_cast<QKeyEvent *>(event);
 
 		auto releasedKey = keyEvent->key();
-		if (controlButtonsHash.keys().contains(releasedKey))
+		if (controlButtonsHash.contains(releasedKey))
 			setButtonChecked(releasedKey, false);
 	}
 

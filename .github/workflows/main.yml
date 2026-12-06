@@ -75,6 +75,45 @@ jobs:
           qmake tests.pro CONFIG+=release CONFIG+=testcase
           make check -k -j $(nproc)
 
+  # Clazy static analysis (Qt-specific anti-patterns)
+  clazy:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          fetch-depth: 1
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '5.15.2'
+          host: linux
+          cache: true
+
+      - name: Install clazy + bear
+        run: sudo apt-get install -y clazy bear
+
+      - name: Generate compile_commands.json with bear
+        timeout-minutes: 10
+        run: |
+          qmake trikDesktopGamepad.pro CONFIG+=release CONFIG+=tests
+          bear -- make -j $(nproc) all 2>/dev/null || true
+
+      - name: Run clazy
+        continue-on-error: true
+        run: |
+          ClazyChecks="$(grep -v '^\s*#' .clazy | grep . | paste -sd,)"
+          clazy-standalone -p . \
+            --ignore-dirs='thirdparty' \
+            --only-qt \
+            --header-filter='^'"$PWD"'/' \
+            --checks="$ClazyChecks" \
+            main.cpp gamepadForm.cpp connectForm.cpp \
+            connectionManager.cpp standardStrategy.cpp \
+            accelerateStrategy.cpp strategy.cpp
+
   build-more:
     needs: build
     runs-on: ${{ matrix.os }}

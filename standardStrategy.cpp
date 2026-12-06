@@ -53,9 +53,9 @@ void StandardStrategy::processEvent(QEvent *event)
 		QMap<int, int> digits = {{Qt::Key_1, 1}, {Qt::Key_2, 2}, {Qt::Key_3, 3}, {Qt::Key_4, 4},
 			{Qt::Key_5, 5}};
 
-		for (auto &&key : digits.keys()) {
-			if (mPressedKeys.contains(key)) {
-				Q_EMIT commandPrepared(QString("btn " + QString::number(digits[key]) + "\n"));
+		for (auto it = digits.constBegin(); it != digits.constEnd(); ++it) {
+			if (mPressedKeys.contains(it.key())) {
+				Q_EMIT commandPrepared(QString("btn " + QString::number(it.value()) + "\n"));
 			}
 		}
 

@@ -1,0 +1,9 @@
+# ---------------------------------------------------------------------------
+# Clazy configuration for trik-desktop-gamepad
+# ---------------------------------------------------------------------------
+# Usage:
+#   clazy-standalone -p . --ignore-dirs='thirdparty' --only-qt \
+#     --header-filter='^'"$PWD"'/' \
+#     -checks="$(grep -v '^\s*#' .clazy | grep . | paste -sd,)"
+
+level0,level1
