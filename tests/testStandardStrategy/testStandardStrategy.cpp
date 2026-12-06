@@ -8,19 +8,12 @@
 #include <QtTest>
 #include <QtGui/QKeyEvent>
 
+#include "../testHelpers.h"
 #include "standardStrategy.h"
 
 class TestStandardStrategy : public QObject
 {
     Q_OBJECT
-
-    static QKeyEvent *pressKey(Qt::Key key, bool autorep = false) {
-        return new QKeyEvent(QEvent::KeyPress, key, Qt::NoModifier, {}, autorep);
-    }
-
-    static QKeyEvent *releaseKey(Qt::Key key) {
-        return new QKeyEvent(QEvent::KeyRelease, key, Qt::NoModifier);
-    }
 
 private slots:
     void init()

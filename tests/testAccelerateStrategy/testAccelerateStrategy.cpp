@@ -5,21 +5,12 @@
 #include <QtTest>
 #include <QtGui/QKeyEvent>
 
+#include "../testHelpers.h"
 #include "accelerateStrategy.h"
 
 class TestAccelerateStrategy : public QObject
 {
     Q_OBJECT
-
-    // Helper: create a key press event
-    static QKeyEvent *pressKey(Qt::Key key, bool autorep = false) {
-        return new QKeyEvent(QEvent::KeyPress, key, Qt::NoModifier, {}, autorep);
-    }
-
-    // Helper: create a key release event
-    static QKeyEvent *releaseKey(Qt::Key key) {
-        return new QKeyEvent(QEvent::KeyRelease, key, Qt::NoModifier);
-    }
 
 private slots:
     void init()
