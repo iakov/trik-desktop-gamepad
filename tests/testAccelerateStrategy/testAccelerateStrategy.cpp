@@ -3,6 +3,7 @@
 // Spec: .tmp/test-specs.md §5.2
 
 #include <QtTest>
+#include <QtGui/QMouseEvent>
 #include <QtGui/QKeyEvent>
 
 #include "../testHelpers.h"
@@ -149,6 +150,17 @@ private slots:
         QVERIFY2(foundPadUp || signalsAfterAutoRepeat == 0,
             "Auto-repeat either produced 0 signals (correctly ignored) "
             "or the release still triggered pad up");
+    }
+
+    // Non-QKeyEvent must not crash and must emit 0 signals
+    void accelerateStrategy_nonKeyEvent_noCrash()
+    {
+        AccelerateStrategy strategy(10, this);
+        QSignalSpy spy(&strategy, &Strategy::commandPrepared);
+        QMouseEvent mouseEvent(QEvent::MouseButtonPress, QPointF(0, 0),
+            Qt::LeftButton, Qt::NoButton, Qt::NoModifier);
+        strategy.processEvent(&mouseEvent);
+        QCOMPARE(spy.size(), 0);
     }
 
 private:

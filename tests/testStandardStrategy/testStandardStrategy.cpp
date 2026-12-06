@@ -6,7 +6,7 @@
 // check the LAST signal which reflects the combined state of all currently pressed keys.
 
 #include <QtTest>
-#include <QtGui/QKeyEvent>
+#include <QtGui/QMouseEvent>
 
 #include "../testHelpers.h"
 #include "standardStrategy.h"
@@ -153,6 +153,17 @@ private slots:
     {
         mStrategy->processEvent(releaseKey(Qt::Key_W));
         QCOMPARE(mSpy->size(), 0);
+    }
+
+    // Non-QKeyEvent must not crash and must emit 0 signals
+    void standardStrategy_nonKeyEvent_noCrash()
+    {
+        StandardStrategy strategy;
+        QSignalSpy spy(&strategy, &Strategy::commandPrepared);
+        QMouseEvent mouseEvent(QEvent::MouseButtonPress, QPointF(0, 0),
+            Qt::LeftButton, Qt::NoButton, Qt::NoModifier);
+        strategy.processEvent(&mouseEvent);
+        QCOMPARE(spy.size(), 0);
     }
 
 private:
