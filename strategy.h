@@ -47,5 +47,13 @@ protected:
 		: QObject(parent)
 	{
 	}
+	const QSet<int> &pressedKeys() const { return mPressedKeys; }
+	void addPressedKey(int key) { mPressedKeys += key; }
+	void removePressedKey(int key) { mPressedKeys -= key; }
+	bool hasPressedKey(int key) const { return mPressedKeys.contains(key); }
+	bool pressedKeysIntersects(const QSet<int> &keys) const { return mPressedKeys.intersects(keys); }
+	bool pressedKeysEmpty() const { return mPressedKeys.empty(); }
+
+private:
 	QSet<int> mPressedKeys;
 };

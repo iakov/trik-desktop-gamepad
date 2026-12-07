@@ -36,9 +36,7 @@ GamepadForm::GamepadForm()
 	mUi->setupUi(this);
 	this->installEventFilter(this);
 	connectionManager = new ConnectionManager(&mSettings);
-	/// passing this to QTcpSocket allows `socket` to be moved
-	/// to another thread with the parent
-	/// when connectionManager.moveToThread() is called
+	/// connectionManager has no parent because it will be moved to a worker thread
 	qRegisterMetaType<QAbstractSocket::SocketState>();
 	connectionManager->moveToThread(&thread);
 	connect(this, &GamepadForm::newConnectionParameters, this, &GamepadForm::restartVideoStream);
@@ -51,7 +49,6 @@ GamepadForm::GamepadForm()
 
 GamepadForm::~GamepadForm()
 {
-	connectionManager->deleteLater();
 	thread.quit();
 	thread.wait();
 
@@ -69,6 +66,7 @@ void GamepadForm::startControllerFromSysArgs(const QStringList &args)
 	mSettings.setValue("cameraPort", cameraPort);
 	mSettings.setValue("gamepadIp", gamepadIp);
 	mSettings.setValue("gamepadPort", gamepadPort);
+	connectionManager->setGamepadParams(gamepadIp, static_cast<quint16>(gamepadPort.toUInt()));
 	Q_EMIT newConnectionParameters();
 }
 
@@ -259,14 +257,14 @@ void GamepadForm::setFontToPadButtons()
 	mUi->buttonPad2Right->setFont(font);
 }
 
-void GamepadForm::setButtonChecked(const int &key, bool checkStatus)
+void GamepadForm::setButtonChecked(int key, bool checkStatus)
 {
 	controlButtonsHash[key]->setChecked(checkStatus);
 }
 
 void GamepadForm::createConnection()
 {
-	for (auto *button : controlButtonsHash) {
+	for (auto *button : qAsConst(controlButtonsHash)) {
 		connect(button, &QPushButton::pressed, this, [this, button]() { handleButtonPress(button); });
 		connect(button, &QPushButton::released, this, [this, button]() { handleButtonRelease(button); });
 	}
@@ -392,13 +390,13 @@ void GamepadForm::createMenu()
 void GamepadForm::setButtonsEnabled(bool enabled)
 {
 	// Here we enable or disable pads and "magic buttons" depending on given parameter.
-	for (auto *button : controlButtonsHash)
+	for (auto *button : qAsConst(controlButtonsHash))
 		button->setEnabled(enabled);
 }
 
 void GamepadForm::setButtonsCheckable(bool checkableStatus)
 {
-	for (auto *button : controlButtonsHash)
+	for (auto *button : qAsConst(controlButtonsHash))
 		button->setCheckable(checkableStatus);
 }
 
@@ -504,7 +502,7 @@ void GamepadForm::dealWithApplicationState(Qt::ApplicationState state)
 {
 	if (state != Qt::ApplicationActive) {
 		strategy->reset();
-		for (auto *button : controlButtonsHash)
+		for (auto *button : qAsConst(controlButtonsHash))
 			button->setChecked(false);
 	}
 }

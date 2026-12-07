@@ -61,6 +61,7 @@ OTHER_FILES += $$lsan.files
 # files set QMAKE_LIBS_OPENGL = -framework OpenGL -framework AGL. Override here
 # after module loading so opengl.prf reads the corrected value.
 macx: QMAKE_LIBS_OPENGL = -framework OpenGL
+macx: LIBS -= -framework AGL
 
 # Enable tests in CI
 CONFIG += tests

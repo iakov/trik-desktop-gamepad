@@ -89,6 +89,16 @@
         <source>Robot IP</source>
         <translation type="obsolete">IP робота</translation>
     </message>
+    <message>
+        <location filename="../connectForm.cpp" line="+27"/>
+        <source>Invalid Port</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Port must be a number between 1 and 65535.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>GamepadForm</name>
@@ -169,7 +179,7 @@ Buttons disabled.</source>
 Кнопки выключены.</translation>
     </message>
     <message>
-        <location filename="../gamepadForm.cpp" line="+231"/>
+        <location filename="../gamepadForm.cpp" line="+229"/>
         <source>Couldn&apos;t connect to robot</source>
         <translation>Не удалось подключиться к роботу</translation>
     </message>

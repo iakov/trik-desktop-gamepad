@@ -34,13 +34,16 @@ void ConnectionManager::init()
 {
 	mKeepaliveTimer = new QTimer(this);
 	mSocket = new QTcpSocket(this);
-	connect(mSocket, &QTcpSocket::stateChanged, this, &ConnectionManager::stateChanged);
+	connect(mSocket, &QTcpSocket::stateChanged, this, [this](QAbstractSocket::SocketState state) {
+		mIsConnected.store(state == QTcpSocket::ConnectedState);
+		Q_EMIT stateChanged(state);
+	});
 	connect(mKeepaliveTimer, &QTimer::timeout, this, [this]() { write("keepalive 4000\n"); });
 }
 
 bool ConnectionManager::isConnected() const
 {
-	return mSocket->state() == QTcpSocket::ConnectedState;
+	return mIsConnected.load();
 }
 
 void ConnectionManager::write(const QString &data)
@@ -66,9 +69,8 @@ void ConnectionManager::reconnectToHost()
 	connect(mSocket, &QTcpSocket::errorOccurred, &loop,
 		[&loop](QAbstractSocket::SocketError) { loop.quit(); });
 	mSocket->setProxy(QNetworkProxy::NoProxy);
-	const auto &gamepadIp = mSettings->value("gamepadIp").toString();
-	auto gamepadPort = static_cast<quint16>(mSettings->value("gamepadPort").toUInt());
-	mSocket->connectToHost(gamepadIp, gamepadPort);
+	mSocket->connectToHost(mGamepadIp, mGamepadPort);
+	mKeepaliveTimer->stop();
 	loop.exec();
 
 	if (mSocket->state() == QTcpSocket::ConnectedState) {
@@ -77,4 +79,10 @@ void ConnectionManager::reconnectToHost()
 		mSocket->abort();
 		Q_EMIT connectionFailed();
 	}
+}
+
+void ConnectionManager::setGamepadParams(const QString &ip, quint16 port)
+{
+	mGamepadIp = ip;
+	mGamepadPort = port;
 }

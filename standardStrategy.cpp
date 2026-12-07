@@ -35,17 +35,17 @@ void StandardStrategy::processEvent(QEvent *event)
 		if (keyEvent->isAutoRepeat()) return;
 
 		auto key = keyEvent->key();
-		mPressedKeys += key;
+		addPressedKey(key);
 		// Handle W A S D buttons
 		resultingPowerX1 =
-			(mPressedKeys.contains(Qt::Key_D) ? 100 : 0) + (mPressedKeys.contains(Qt::Key_A) ? -100 : 0);
+			(hasPressedKey(Qt::Key_D) ? 100 : 0) + (hasPressedKey(Qt::Key_A) ? -100 : 0);
 		resultingPowerY1 =
-			(mPressedKeys.contains(Qt::Key_S) ? -100 : 0) + (mPressedKeys.contains(Qt::Key_W) ? 100 : 0);
+			(hasPressedKey(Qt::Key_S) ? -100 : 0) + (hasPressedKey(Qt::Key_W) ? 100 : 0);
 		// Handle arrow buttons
-		resultingPowerX2 = (mPressedKeys.contains(Qt::Key_Right) ? 100 : 0)
-		                   + (mPressedKeys.contains(Qt::Key_Left) ? -100 : 0);
-		resultingPowerY2 = (mPressedKeys.contains(Qt::Key_Down) ? -100 : 0)
-		                   + (mPressedKeys.contains(Qt::Key_Up) ? 100 : 0);
+		resultingPowerX2 = (hasPressedKey(Qt::Key_Right) ? 100 : 0)
+		                   + (hasPressedKey(Qt::Key_Left) ? -100 : 0);
+		resultingPowerY2 = (hasPressedKey(Qt::Key_Down) ? -100 : 0)
+		                   + (hasPressedKey(Qt::Key_Up) ? 100 : 0);
 
 		if (resultingPowerX1 != 0 || resultingPowerY1 != 0) {
 			Q_EMIT commandPrepared(QString("pad 1 %1 %2 \n").arg(resultingPowerX1).arg(resultingPowerY1));
@@ -66,12 +66,12 @@ void StandardStrategy::processEvent(QEvent *event)
 
 		auto key = keyEvent->key();
 		// Handle key release event
-		bool wasPressed = mPressedKeys.contains(key);
-		mPressedKeys -= key;
+		bool wasPressed = hasPressedKey(key);
+		removePressedKey(key);
 
-		if (wasPressed && pad1.contains(key)) {
+		if (wasPressed && pad1.contains(key) && !pressedKeysIntersects(pad1)) {
 			Q_EMIT commandPrepared(QString("pad 1 up\n"));
-		} else if (wasPressed && pad2.contains(key)) {
+		} else if (wasPressed && pad2.contains(key) && !pressedKeysIntersects(pad2)) {
 			Q_EMIT commandPrepared(QString("pad 2 up\n"));
 		}
 	}

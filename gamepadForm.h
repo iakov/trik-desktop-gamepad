@@ -132,7 +132,7 @@ Q_SIGNALS:
 	void newConnectionParameters();
 
 private:
-	void setButtonChecked(const int &key, bool checkStatus);
+	void setButtonChecked(int key, bool checkStatus);
 	/// Helper method that enables or disables gamepad buttons depending on connection state.
 	void setButtonsEnabled(bool enabled);
 	void setButtonsCheckable(bool checkableStatus);

@@ -37,7 +37,7 @@ AccelerateStrategy::AccelerateStrategy(int currentSpeed, QObject *parent)
 	pad1 = {Qt::Key_W, Qt::Key_A, Qt::Key_S, Qt::Key_D};
 	pad2 = {Qt::Key_Left, Qt::Key_Right, Qt::Key_Up, Qt::Key_Down};
 	magicButtons = {Qt::Key_1, Qt::Key_2, Qt::Key_3, Qt::Key_4, Qt::Key_5};
-	allKeys = pad1 + pad2 + magicButtons;
+	allKeys = pad1 | pad2 | magicButtons;
 
 	powers = {{X1, 0}, {Y1, 0}, {X2, 0}, {Y2, 0}};
 
@@ -65,9 +65,9 @@ void AccelerateStrategy::processEvent(QEvent *event)
 			else {
 				if (!keyEvent->isAutoRepeat()) {
 					if (eventType == QEvent::KeyPress)
-						mPressedKeys += key;
+						addPressedKey(key);
 					else
-						mPressedKeys -= key;
+						removePressedKey(key);
 				}
 			}
 		}
@@ -76,7 +76,7 @@ void AccelerateStrategy::processEvent(QEvent *event)
 
 void AccelerateStrategy::setSpeed(int newSpeed)
 {
-	speed = newSpeed;
+	speed = std::max(10, newSpeed);
 }
 
 void AccelerateStrategy::stopPads(int padNumber)
@@ -107,12 +107,12 @@ void AccelerateStrategy::stopPads(int padNumber)
 void AccelerateStrategy::dealWithPads()
 {
 
-	if (!mPressedKeys.empty()) {
+	if (!pressedKeysEmpty()) {
 
 		// for pad1
 		bool isSomeKeyFromPad1 = false;
 		for (auto &&pad1Key : qAsConst(pad1)) {
-			if (mPressedKeys.contains(pad1Key)) {
+			if (hasPressedKey(pad1Key)) {
 				stopTimerForPad1.start(2 * speed + 100);
 				isSomeKeyFromPad1 = true;
 				pad1WasActive = true;
@@ -134,7 +134,7 @@ void AccelerateStrategy::dealWithPads()
 		// for pad2
 		bool isSomeKeyFromPad2 = false;
 		for (auto &&pad2Key : qAsConst(pad2)) {
-			if (mPressedKeys.contains(pad2Key)) {
+			if (hasPressedKey(pad2Key)) {
 				stopTimerForPad2.start(2 * speed + 100);
 				isSomeKeyFromPad2 = true;
 				pad2WasActive = true;
@@ -169,7 +169,7 @@ void AccelerateStrategy::checkPower(int &power, int &cnt, const QSet<Qt::Key> &s
 	if (power) {
 		bool contains = false;
 		for (const auto &key : set) {
-			contains = contains || mPressedKeys.contains(key);
+			contains = contains || hasPressedKey(key);
 		}
 		if (!contains) {
 			if (cnt) {
