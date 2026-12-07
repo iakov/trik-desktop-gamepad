@@ -180,7 +180,7 @@ Buttons disabled.</translation>
         <translation>Failed to connect to robot</translation>
     </message>
     <message>
-        <location line="+390"/>
+        <location line="+391"/>
         <source>&amp;Connection</source>
         <translation>&amp;Connection</translation>
     </message>

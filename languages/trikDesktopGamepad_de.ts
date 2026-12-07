@@ -186,7 +186,7 @@ Buttons aktiviert.</translation>
         <translation>Verbindung zum Roboter fehlgeschlagen</translation>
     </message>
     <message>
-        <location line="+390"/>
+        <location line="+391"/>
         <source>&amp;Connection</source>
         <translation>&amp;Verbindung</translation>
     </message>
