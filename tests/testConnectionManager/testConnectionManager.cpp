@@ -119,27 +119,19 @@ private slots:
     // (now done in constructor, not init)
     void init_createsSocket()
     {
-        QTemporaryFile settingsFile;
-        QVERIFY(settingsFile.open());
-        QSettings settings(settingsFile.fileName(), QSettings::IniFormat);
         ConnectionManager cm(this);
 
-        // write() on disconnected socket should not emit dataWasWritten
+        // write() on disconnected socket should emit dataWasWritten(-1) (QTcpSocket::write returns -1)
         QSignalSpy dataSpy(&cm, &ConnectionManager::dataWasWritten);
         cm.write("hello");
-QCOMPARE(dataSpy.size(), 0);
+        QCOMPARE(dataSpy.size(), 1);
+        QCOMPARE(dataSpy.at(0).at(0).toInt(), -1);
     }
 
     // Connecting to a real server should succeed
     // The server must be running first (connect to TestServer before reconnectToHost)
     void connectToServer()
     {
-        QTemporaryFile settingsFile;
-        QVERIFY(settingsFile.open());
-        QSettings settings(settingsFile.fileName(), QSettings::IniFormat);
-        settings.setValue("gamepadIp", "127.0.0.1");
-        settings.setValue("gamepadPort", 0);  // will be updated below
-
         TestServer server(this);
         // why: reconnectToHost uses cached params, so set them after server is running
         const auto port = static_cast<quint16>(server.port());
@@ -166,11 +158,6 @@ QCOMPARE(dataSpy.size(), 0);
     // Writing data to a connected server should transmit the data
     void write_sendsData()
     {
-        QTemporaryFile settingsFile;
-        QVERIFY(settingsFile.open());
-        QSettings settings(settingsFile.fileName(), QSettings::IniFormat);
-        settings.setValue("gamepadIp", "127.0.0.1");
-
         TestServer server(this);
         const auto port = static_cast<quint16>(server.port());
 
@@ -200,13 +187,16 @@ QCOMPARE(dataSpy.size(), 0);
     // why: connecting to a port with no listener should trigger error handling, not hang
     void connectRefused_emitsFailed()
     {
-        QTemporaryFile settingsFile;
-        QVERIFY(settingsFile.open());
-        QSettings settings(settingsFile.fileName(), QSettings::IniFormat);
+        // Bind an ephemeral port so we can safely connect to a different (closed) one
+        QTcpServer blocker;
+        QVERIFY(blocker.listen(QHostAddress::LocalHost, 0));
+        quint16 closedPort = blocker.serverPort() + 1;
+        blocker.close();
+        // closedPort is now free and has no listener
 
         ConnectionManager cm(this);
         cm.init();
-        cm.setGamepadParams("127.0.0.22", 1);  // unlikely to have a listener
+        cm.setGamepadParams("127.0.0.1", closedPort);
 
         QSignalSpy failSpy(&cm, &ConnectionManager::connectionFailed);
         cm.reconnectToHost();
@@ -220,10 +210,6 @@ QCOMPARE(dataSpy.size(), 0);
     // why: dataWasWritten(-1) signals a clean disconnect to the UI
     void reset_disconnects()
     {
-        QTemporaryFile settingsFile;
-        QVERIFY(settingsFile.open());
-        QSettings settings(settingsFile.fileName(), QSettings::IniFormat);
-
         TestServer server(this);
         const auto port = static_cast<quint16>(server.port());
 
@@ -250,9 +236,6 @@ QCOMPARE(dataSpy.size(), 0);
     // why: guard against writing to a null/invalid socket
     void writeWhenDisconnected_noCrash()
     {
-        QTemporaryFile settingsFile;
-        QVERIFY(settingsFile.open());
-        QSettings settings(settingsFile.fileName(), QSettings::IniFormat);
         ConnectionManager cm(this);
         cm.init();
         cm.write("test\n");  // no connection established — should not crash

@@ -84,6 +84,14 @@ void AccelerateStrategy::setSpeed(int newSpeed)
 	speed = std::max(10, newSpeed);
 }
 
+void AccelerateStrategy::reset()
+{
+	Strategy::reset();
+	stopTimerForPad1->stop();
+	stopTimerForPad2->stop();
+	workTimer->stop();
+}
+
 void AccelerateStrategy::stopPads(int padNumber)
 {
 

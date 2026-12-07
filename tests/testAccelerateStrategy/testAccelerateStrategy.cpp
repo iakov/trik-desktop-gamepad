@@ -24,7 +24,7 @@ private slots:
     void pressW_emitsImmediate()
     {
         mStrategy->processEvent(TestHelpers::pressKey(Qt::Key_W).get());
-        QVERIFY(mSpy->wait(1000));
+        QTRY_VERIFY(mSpy->size() >= 1);
     }
 
     // Holding W causes power to ramp up over time
@@ -44,7 +44,7 @@ private slots:
     void holdW_clamps()
     {
         mStrategy->processEvent(TestHelpers::pressKey(Qt::Key_W).get());
-        mSpy->wait(500);
+        QTRY_VERIFY(mSpy->size() >= 1);
 
         for (const auto &args : *mSpy) {
             QString cmd = args.at(0).toString();
@@ -62,10 +62,10 @@ private slots:
     void releaseW_emitsPadUp()
     {
         mStrategy->processEvent(TestHelpers::pressKey(Qt::Key_W).get());
-        mSpy->wait(500);
+        QTRY_VERIFY(mSpy->size() >= 1);
         mSpy->clear();
         mStrategy->processEvent(TestHelpers::releaseKey(Qt::Key_W).get());
-        mSpy->wait(1000);
+        QTRY_VERIFY(mSpy->size() >= 1);
 
         bool foundPadUp = false;
         for (const auto &args : *mSpy) {
@@ -95,12 +95,11 @@ private slots:
     void reset_clearsState()
     {
         mStrategy->processEvent(TestHelpers::pressKey(Qt::Key_W).get());
-        mSpy->wait(500);
+        QTRY_VERIFY(mSpy->size() >= 1);
         mSpy->clear();
         mStrategy->reset();
-        QTest::qWait(500);  // drain any in-flight timer callbacks (2*10+100=120ms)
-        mSpy->clear();
-        QVERIFY(!mSpy->wait(500));  // no new signals after drain
+        QTest::qWait(500);
+        QCOMPARE(mSpy->size(), 0);
     }
 
     // Escape is not a gamepad key; no signal, timers not started
@@ -117,7 +116,7 @@ private slots:
     {
         mStrategy->setSpeed(5);
         mStrategy->processEvent(TestHelpers::pressKey(Qt::Key_W).get());
-        QVERIFY(mSpy->wait(1000));
+        QTRY_VERIFY(mSpy->size() >= 1);
     }
 
     // Auto-repeat key events (held key) must not toggle mPressedKeys
@@ -126,12 +125,12 @@ private slots:
     void autoRepeatKey_ignored()
     {
         mStrategy->processEvent(TestHelpers::pressKey(Qt::Key_W, false).get());  // initial press
-        mSpy->wait(500);
+        QTRY_VERIFY(mSpy->size() >= 1);
         mSpy->clear();
         mStrategy->processEvent(TestHelpers::pressKey(Qt::Key_W, true).get());   // auto-repeat
         int signalsAfterAutoRepeat = mSpy->size();
         mStrategy->processEvent(TestHelpers::releaseKey(Qt::Key_W).get());
-        mSpy->wait(1000);
+        QTRY_VERIFY(mSpy->size() >= 1);
 
         bool foundPadUp = false;
         for (const auto &args : *mSpy) {

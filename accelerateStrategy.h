@@ -34,6 +34,8 @@ public:
 	void processEvent(QEvent *event) final;
 	/// set period of time to check dealWithPads
 	void setSpeed(int newSpeed);
+	/// reset state and stop timers
+	void reset() override;
 
 private slots:
 	/// slot for stopping pads if they were active

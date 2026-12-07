@@ -23,6 +23,7 @@ compile_commands.json
 *.dylib
 *.a
 *.lib
+build/
 .qm/
 ui_*.h
 qrc_*.cpp
