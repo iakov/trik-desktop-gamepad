@@ -485,10 +485,6 @@ bool GamepadForm::eventFilter(QObject *obj, QEvent *event)
 
 void GamepadForm::sendCommand(const QString &command)
 {
-	if (!connectionManager->isConnected()) {
-		return;
-	}
-
 	Q_EMIT commandReceived(command);
 }
 

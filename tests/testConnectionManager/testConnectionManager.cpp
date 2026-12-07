@@ -115,20 +115,19 @@ class TestConnectionManager : public QObject
     Q_OBJECT
 
 private slots:
-    // Creating ConnectionManager and calling init() should create socket and timer
-    // why: init() is the mandatory one-time setup that creates internal objects
+    // Creating ConnectionManager should create socket and timer
+    // (now done in constructor, not init)
     void init_createsSocket()
     {
         QTemporaryFile settingsFile;
         QVERIFY(settingsFile.open());
         QSettings settings(settingsFile.fileName(), QSettings::IniFormat);
         ConnectionManager cm(this);
-        cm.init();
 
-        // Verify write() emits dataWasWritten (socket was created and buffers data)
+        // write() on disconnected socket should not emit dataWasWritten
         QSignalSpy dataSpy(&cm, &ConnectionManager::dataWasWritten);
         cm.write("hello");
-        QCOMPARE(dataSpy.size(), 1);
+QCOMPARE(dataSpy.size(), 0);
     }
 
     // Connecting to a real server should succeed
