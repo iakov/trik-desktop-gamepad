@@ -22,7 +22,6 @@
 #include <QtNetwork/QTcpSocket>
 #include <QMutex>
 #include <QTimer>
-#include <QSettings>
 
 /// TODO description
 class ConnectionManager : public QObject
@@ -31,8 +30,8 @@ class ConnectionManager : public QObject
 	Q_DISABLE_COPY(ConnectionManager)
 
 public:
-	/// Create new ConnectionManager for given settings
-	explicit ConnectionManager(QSettings *settings, QObject *parent = nullptr);
+	/// Create new ConnectionManager
+	explicit ConnectionManager(QObject *parent = nullptr);
 	~ConnectionManager();
 
 	/// inits manager after moved to correct thread
@@ -68,7 +67,6 @@ signals:
 private:
 	QTcpSocket *mSocket {}; // Has ownership
 	QTimer *mKeepaliveTimer {}; // Has ownership
-	QSettings *mSettings; // No ownership
 	std::atomic<bool> mIsConnected{false};
 	QMutex mGamepadParamsMutex;
 	QString mGamepadIp;

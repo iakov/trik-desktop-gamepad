@@ -122,7 +122,7 @@ private slots:
         QTemporaryFile settingsFile;
         QVERIFY(settingsFile.open());
         QSettings settings(settingsFile.fileName(), QSettings::IniFormat);
-        ConnectionManager cm(&settings, this);
+        ConnectionManager cm(this);
         cm.init();
 
         // Verify write() emits dataWasWritten (socket was created and buffers data)
@@ -145,7 +145,7 @@ private slots:
         // why: reconnectToHost uses cached params, so set them after server is running
         const auto port = static_cast<quint16>(server.port());
 
-        ConnectionManager cm(&settings, this);
+        ConnectionManager cm(this);
         cm.init();
         cm.setGamepadParams("127.0.0.1", port);
 
@@ -175,7 +175,7 @@ private slots:
         TestServer server(this);
         const auto port = static_cast<quint16>(server.port());
 
-        ConnectionManager cm(&settings, this);
+        ConnectionManager cm(this);
         cm.init();
         cm.setGamepadParams("127.0.0.1", port);
 
@@ -205,7 +205,7 @@ private slots:
         QVERIFY(settingsFile.open());
         QSettings settings(settingsFile.fileName(), QSettings::IniFormat);
 
-        ConnectionManager cm(&settings, this);
+        ConnectionManager cm(this);
         cm.init();
         cm.setGamepadParams("127.0.0.22", 1);  // unlikely to have a listener
 
@@ -228,7 +228,7 @@ private slots:
         TestServer server(this);
         const auto port = static_cast<quint16>(server.port());
 
-        ConnectionManager cm(&settings, this);
+        ConnectionManager cm(this);
         cm.init();
         cm.setGamepadParams("127.0.0.1", port);
 
@@ -254,7 +254,7 @@ private slots:
         QTemporaryFile settingsFile;
         QVERIFY(settingsFile.open());
         QSettings settings(settingsFile.fileName(), QSettings::IniFormat);
-        ConnectionManager cm(&settings, this);
+        ConnectionManager cm(this);
         cm.init();
         cm.write("test\n");  // no connection established — should not crash
         QVERIFY(!cm.isConnected());

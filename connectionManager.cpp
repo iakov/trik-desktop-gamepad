@@ -18,9 +18,8 @@
 #include <QNetworkProxy>
 #include "connectionManager.h"
 
-ConnectionManager::ConnectionManager(QSettings *settings, QObject *parent)
+ConnectionManager::ConnectionManager(QObject *parent)
 	: QObject(parent)
-	, mSettings(settings)
 {
 	mKeepaliveTimer = new QTimer(this);
 	mSocket = new QTcpSocket(this);

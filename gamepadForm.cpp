@@ -35,7 +35,7 @@ GamepadForm::GamepadForm()
 {
 	mUi->setupUi(this);
 	this->installEventFilter(this);
-	connectionManager = new ConnectionManager(&mSettings);
+	connectionManager = new ConnectionManager();
 	/// connectionManager has no parent because it will be moved to a worker thread
 	qRegisterMetaType<QAbstractSocket::SocketState>();
 	connectionManager->moveToThread(&thread);
