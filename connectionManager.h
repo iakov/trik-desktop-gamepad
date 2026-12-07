@@ -37,10 +37,6 @@ public:
 	/// inits manager after moved to correct thread
 	void init();
 
-	/// set camera and gamepad connection parameters
-	void setCameraAndGamepad(const QString &cameraIp, const QString &cameraPort, const QString &gamepadIp,
-		quint16 gamepadPort);
-
 	/// checks connection
 	bool isConnected() const;
 
