@@ -23,7 +23,7 @@ private slots:
     // Pressing W triggers a command emission after the timer tick
     void pressW_emitsImmediate()
     {
-        mStrategy->processEvent(pressKey(Qt::Key_W));
+        mStrategy->processEvent(TestHelpers::pressKey(Qt::Key_W).get());
         QVERIFY(mSpy->wait(1000));
     }
 
@@ -31,11 +31,9 @@ private slots:
     // why: each timer tick adds ±10 to power; over 30ms (~3 ticks) the abs value increases
     void holdW_rampsUp()
     {
-        mStrategy->processEvent(pressKey(Qt::Key_W));
-        mSpy->wait(100);  // wait for at least one timer tick
-        mSpy->wait(1000);  // wait for more ticks
+        mStrategy->processEvent(TestHelpers::pressKey(Qt::Key_W).get());
+        QTRY_VERIFY(mSpy->size() >= 2);  // wait until at least 2 signals from ramp-up
 
-        QVERIFY(mSpy->size() >= 2);
         int firstVal = mSpy->at(0).at(0).toString().section(' ', 2, 2).toInt();
         int lastVal = mSpy->at(mSpy->size() - 1).at(0).toString().section(' ', 2, 2).toInt();
         QVERIFY2(qAbs(lastVal) >= qAbs(firstVal), "Power should ramp up over time");
@@ -45,7 +43,7 @@ private slots:
     // why: power is clamped to [-100, 100] regardless of ticks
     void holdW_clamps()
     {
-        mStrategy->processEvent(pressKey(Qt::Key_W));
+        mStrategy->processEvent(TestHelpers::pressKey(Qt::Key_W).get());
         mSpy->wait(500);
 
         for (const auto &args : *mSpy) {
@@ -63,10 +61,10 @@ private slots:
     // why: release triggers stopTimer which emits "pad N up" after 2*speed+100ms idle
     void releaseW_emitsPadUp()
     {
-        mStrategy->processEvent(pressKey(Qt::Key_W));
+        mStrategy->processEvent(TestHelpers::pressKey(Qt::Key_W).get());
         mSpy->wait(500);
         mSpy->clear();
-        mStrategy->processEvent(releaseKey(Qt::Key_W));
+        mStrategy->processEvent(TestHelpers::releaseKey(Qt::Key_W).get());
         mSpy->wait(1000);
 
         bool foundPadUp = false;
@@ -80,7 +78,7 @@ private slots:
     // Key_3 → btn 3 (magic button, immediate)
     void pressButton3_emitsBtn()
     {
-        mStrategy->processEvent(pressKey(Qt::Key_3));
+        mStrategy->processEvent(TestHelpers::pressKey(Qt::Key_3).get());
         QVERIFY(mSpy->size() >= 1);
         QCOMPARE(mSpy->takeFirst().at(0).toString(), QString("btn 3\n"));
     }
@@ -88,7 +86,7 @@ private slots:
     // Releasing a key that was never pressed should not emit anything
     void releaseUnpressedKey_noOp()
     {
-        mStrategy->processEvent(releaseKey(Qt::Key_W));
+        mStrategy->processEvent(TestHelpers::releaseKey(Qt::Key_W).get());
         QCOMPARE(mSpy->size(), 0);
     }
 
@@ -96,21 +94,20 @@ private slots:
     // why: after reset, no keys are pressed and the work timer should stop producing signals
     void reset_clearsState()
     {
-        mStrategy->processEvent(pressKey(Qt::Key_W));
+        mStrategy->processEvent(TestHelpers::pressKey(Qt::Key_W).get());
         mSpy->wait(500);
         mSpy->clear();
         mStrategy->reset();
-        mSpy->wait(200);  // drain any in-flight stop timer (2*10+100=120ms)
+        QTest::qWait(500);  // drain any in-flight timer callbacks (2*10+100=120ms)
         mSpy->clear();
-        mSpy->wait(500);
-        QCOMPARE(mSpy->size(), 0);
+        QVERIFY(!mSpy->wait(500));  // no new signals after drain
     }
 
     // Escape is not a gamepad key; no signal, timers not started
     // why: non-gamepad keys must not trigger any timer-based processing
     void nonGamepadKey_ignored()
     {
-        mStrategy->processEvent(pressKey(Qt::Key_Escape));
+        mStrategy->processEvent(TestHelpers::pressKey(Qt::Key_Escape).get());
         QCOMPARE(mSpy->size(), 0);
     }
 
@@ -119,7 +116,7 @@ private slots:
     void setSpeed_changesTickRate()
     {
         mStrategy->setSpeed(5);
-        mStrategy->processEvent(pressKey(Qt::Key_W));
+        mStrategy->processEvent(TestHelpers::pressKey(Qt::Key_W).get());
         QVERIFY(mSpy->wait(1000));
     }
 
@@ -128,12 +125,12 @@ private slots:
     //      toggling mPressedKeys on these would corrupt state
     void autoRepeatKey_ignored()
     {
-        mStrategy->processEvent(pressKey(Qt::Key_W, false));  // initial press
+        mStrategy->processEvent(TestHelpers::pressKey(Qt::Key_W, false).get());  // initial press
         mSpy->wait(500);
         mSpy->clear();
-        mStrategy->processEvent(pressKey(Qt::Key_W, true));   // auto-repeat
+        mStrategy->processEvent(TestHelpers::pressKey(Qt::Key_W, true).get());   // auto-repeat
         int signalsAfterAutoRepeat = mSpy->size();
-        mStrategy->processEvent(releaseKey(Qt::Key_W));
+        mStrategy->processEvent(TestHelpers::releaseKey(Qt::Key_W).get());
         mSpy->wait(1000);
 
         bool foundPadUp = false;

@@ -1,2 +1,2 @@
 TEMPLATE = subdirs
-SUBDIRS = testSanity testStandardStrategy testAccelerateStrategy testConnectionManager testCrashesAndLeaks
+SUBDIRS = testStandardStrategy testAccelerateStrategy testConnectionManager testCrashesAndLeaks

@@ -9,11 +9,11 @@ INCLUDEPATH += $$PWD/../.. $$PWD/../../thirdparty/SingleApplication
 
 SOURCES += \
     testAccelerateStrategy.cpp \
-    ../../standardStrategy.cpp \
     ../../accelerateStrategy.cpp \
+    ../../standardStrategy.cpp \
     ../../strategy.cpp
 
 HEADERS += \
-    ../../standardStrategy.h \
     ../../accelerateStrategy.h \
+    ../../standardStrategy.h \
     ../../strategy.h
