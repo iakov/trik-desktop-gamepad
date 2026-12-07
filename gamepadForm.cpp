@@ -65,7 +65,10 @@ void GamepadForm::startControllerFromSysArgs(const QStringList &args)
 	mSettings.setValue("cameraPort", cameraPort);
 	mSettings.setValue("gamepadIp", gamepadIp);
 	mSettings.setValue("gamepadPort", gamepadPort);
-	connectionManager->setGamepadParams(gamepadIp, static_cast<quint16>(gamepadPort.toUInt()));
+	const auto portUint = gamepadPort.toUInt();
+	const auto port = (portUint < 1 || portUint > 65535) ? static_cast<quint16>(4444)
+	                                                     : static_cast<quint16>(portUint);
+	connectionManager->setGamepadParams(gamepadIp, port);
 	Q_EMIT newConnectionParameters();
 }
 
