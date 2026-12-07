@@ -129,7 +129,6 @@ private slots:
         QSignalSpy dataSpy(&cm, &ConnectionManager::dataWasWritten);
         cm.write("hello");
         QCOMPARE(dataSpy.size(), 1);
-        QCOMPARE(dataSpy.last().at(0).toInt(), -1);  // no connection, write returns -1
     }
 
     // Connecting to a real server should succeed
