@@ -181,12 +181,12 @@ Buttons enabled.</source>
 Boutons activés.</translation>
     </message>
     <message>
-        <location filename="../gamepadForm.cpp" line="+229"/>
+        <location filename="../gamepadForm.cpp" line="+231"/>
         <source>Couldn&apos;t connect to robot</source>
         <translation>Impossible de se connecter au robot</translation>
     </message>
     <message>
-        <location line="+394"/>
+        <location line="+390"/>
         <source>&amp;Connection</source>
         <translation>&amp;Connexion</translation>
     </message>

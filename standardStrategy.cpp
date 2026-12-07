@@ -62,9 +62,13 @@ void StandardStrategy::processEvent(QEvent *event)
 	} else if (event->type() == QKeyEvent::KeyRelease) {
 		auto *keyEvent = dynamic_cast<QKeyEvent *>(event);
 		if (!keyEvent) return;
-		if (keyEvent->isAutoRepeat()) return;
-
 		auto key = keyEvent->key();
+
+		if (keyEvent->isAutoRepeat()) {
+			removePressedKey(key);
+			return;
+		}
+
 		// Handle key release event
 		bool wasPressed = hasPressedKey(key);
 		removePressedKey(key);

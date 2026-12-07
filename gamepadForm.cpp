@@ -35,13 +35,12 @@ GamepadForm::GamepadForm()
 {
 	mUi->setupUi(this);
 	this->installEventFilter(this);
-	connectionManager = new ConnectionManager(&mSettings);
+	connectionManager = new ConnectionManager();
 	/// connectionManager has no parent because it will be moved to a worker thread
 	qRegisterMetaType<QAbstractSocket::SocketState>();
 	connectionManager->moveToThread(&thread);
 	connect(this, &GamepadForm::newConnectionParameters, this, &GamepadForm::restartVideoStream);
 	connect(this, &GamepadForm::newConnectionParameters, connectionManager, &ConnectionManager::reconnectToHost);
-	connect(&thread, &QThread::started, connectionManager, &ConnectionManager::init);
 	connect(&thread, &QThread::finished, connectionManager, &ConnectionManager::deleteLater);
 	setUpGamepadForm();
 	thread.start();
@@ -66,7 +65,10 @@ void GamepadForm::startControllerFromSysArgs(const QStringList &args)
 	mSettings.setValue("cameraPort", cameraPort);
 	mSettings.setValue("gamepadIp", gamepadIp);
 	mSettings.setValue("gamepadPort", gamepadPort);
-	connectionManager->setGamepadParams(gamepadIp, static_cast<quint16>(gamepadPort.toUInt()));
+	const auto portUint = gamepadPort.toUInt();
+	const auto port = (portUint < 1 || portUint > 65535) ? static_cast<quint16>(4444)
+	                                                     : static_cast<quint16>(portUint);
+	connectionManager->setGamepadParams(gamepadIp, port);
 	Q_EMIT newConnectionParameters();
 }
 
@@ -215,7 +217,7 @@ void GamepadForm::checkSocket(QAbstractSocket::SocketState state)
 	}
 }
 
-void GamepadForm::checkBytesWritten(int result)
+void GamepadForm::checkBytesWritten(qint64 result)
 {
 	if (result == -1) {
 		setButtonsEnabled(false);
@@ -483,10 +485,6 @@ bool GamepadForm::eventFilter(QObject *obj, QEvent *event)
 
 void GamepadForm::sendCommand(const QString &command)
 {
-	if (!connectionManager->isConnected()) {
-		return;
-	}
-
 	Q_EMIT commandReceived(command);
 }
 
@@ -495,7 +493,7 @@ void GamepadForm::changeMode(Strategies type)
 	auto oldStrategy = strategy;
 	strategy = Strategy::getStrategy(type, this);
 	connect(strategy, &Strategy::commandPrepared, this, &GamepadForm::sendCommand);
-	delete oldStrategy;
+	oldStrategy->deleteLater();
 }
 
 void GamepadForm::dealWithApplicationState(Qt::ApplicationState state)

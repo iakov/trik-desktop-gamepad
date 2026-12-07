@@ -33,7 +33,7 @@ public:
 	/// method that encapsulates logic for generating commands
 	virtual void processEvent(QEvent *event) = 0;
 	/// method that do all keys not pressed
-	void reset();
+	virtual void reset();
 
 	/// method that is used in GUI to get needed instance in run-time
 	static Strategy *getStrategy(Strategies type, QObject *parent);
