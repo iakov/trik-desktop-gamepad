@@ -15,7 +15,6 @@
  * This file was modified by Konstantin Batoev to make it comply with the requirements of trikRuntime
  * project. See git revision history for detailed changes. */
 
-#include <QEventLoop>
 #include <QNetworkProxy>
 #include "connectionManager.h"
 
@@ -62,23 +61,37 @@ void ConnectionManager::reset()
 void ConnectionManager::reconnectToHost()
 {
 	reset();
-	constexpr auto timeout = 3 * 1000;
-	QEventLoop loop;
-	QTimer::singleShot(timeout, &loop, &QEventLoop::quit);
-	connect(mSocket, &QTcpSocket::connected, &loop, &QEventLoop::quit);
-	connect(mSocket, &QTcpSocket::errorOccurred, &loop,
-		[&loop](QAbstractSocket::SocketError) { loop.quit(); });
 	mSocket->setProxy(QNetworkProxy::NoProxy);
-	mSocket->connectToHost(mGamepadIp, mGamepadPort);
-	mKeepaliveTimer->stop();
-	loop.exec();
 
-	if (mSocket->state() == QTcpSocket::ConnectedState) {
+	disconnect(mSocket, &QTcpSocket::connected, this, nullptr);
+	disconnect(mSocket, &QTcpSocket::errorOccurred, this, nullptr);
+
+	auto *timeoutTimer = new QTimer(this);
+	timeoutTimer->setSingleShot(true);
+	constexpr auto timeout = 3 * 1000;
+	timeoutTimer->start(timeout);
+
+	connect(timeoutTimer, &QTimer::timeout, this, [this, timeoutTimer]() {
+		timeoutTimer->deleteLater();
+		if (mSocket->state() != QTcpSocket::ConnectedState) {
+			mSocket->abort();
+			Q_EMIT connectionFailed();
+		}
+	});
+
+	connect(mSocket, &QTcpSocket::connected, this, [this, timeoutTimer]() {
+		timeoutTimer->deleteLater();
 		mKeepaliveTimer->start(3000);
-	} else {
+	});
+
+	connect(mSocket, &QTcpSocket::errorOccurred, this, [this, timeoutTimer](QAbstractSocket::SocketError) {
+		timeoutTimer->deleteLater();
 		mSocket->abort();
 		Q_EMIT connectionFailed();
-	}
+	});
+
+	mSocket->connectToHost(mGamepadIp, mGamepadPort);
+	mKeepaliveTimer->stop();
 }
 
 void ConnectionManager::setGamepadParams(const QString &ip, quint16 port)

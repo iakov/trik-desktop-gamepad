@@ -152,6 +152,9 @@ private slots:
         QSignalSpy stateSpy(&cm, &ConnectionManager::stateChanged);
         cm.reconnectToHost();
 
+        // Wait for async connection
+        QVERIFY(stateSpy.wait(3000));
+
         bool connected = false;
         for (const auto &args : stateSpy) {
             if (args.at(0).value<QAbstractSocket::SocketState>() == QAbstractSocket::ConnectedState)
