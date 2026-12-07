@@ -41,7 +41,6 @@ GamepadForm::GamepadForm()
 	connectionManager->moveToThread(&thread);
 	connect(this, &GamepadForm::newConnectionParameters, this, &GamepadForm::restartVideoStream);
 	connect(this, &GamepadForm::newConnectionParameters, connectionManager, &ConnectionManager::reconnectToHost);
-	connect(&thread, &QThread::started, connectionManager, &ConnectionManager::init);
 	connect(&thread, &QThread::finished, connectionManager, &ConnectionManager::deleteLater);
 	setUpGamepadForm();
 	thread.start();
