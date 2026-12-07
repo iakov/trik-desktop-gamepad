@@ -20,6 +20,7 @@
 #include <atomic>
 
 #include <QtNetwork/QTcpSocket>
+#include <QMutex>
 #include <QTimer>
 #include <QSettings>
 
@@ -69,6 +70,7 @@ private:
 	QTimer *mKeepaliveTimer {}; // Has ownership
 	QSettings *mSettings; // No ownership
 	std::atomic<bool> mIsConnected{false};
+	QMutex mGamepadParamsMutex;
 	QString mGamepadIp;
 	quint16 mGamepadPort {};
 };

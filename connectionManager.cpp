@@ -66,6 +66,14 @@ void ConnectionManager::reconnectToHost()
 	disconnect(mSocket, &QTcpSocket::connected, this, nullptr);
 	disconnect(mSocket, &QTcpSocket::errorOccurred, this, nullptr);
 
+	QString ip;
+	quint16 port {};
+	{
+		QMutexLocker locker(&mGamepadParamsMutex);
+		ip = mGamepadIp;
+		port = mGamepadPort;
+	}
+
 	auto *timeoutTimer = new QTimer(this);
 	timeoutTimer->setSingleShot(true);
 	constexpr auto timeout = 3 * 1000;
@@ -90,12 +98,13 @@ void ConnectionManager::reconnectToHost()
 		Q_EMIT connectionFailed();
 	});
 
-	mSocket->connectToHost(mGamepadIp, mGamepadPort);
+	mSocket->connectToHost(ip, port);
 	mKeepaliveTimer->stop();
 }
 
 void ConnectionManager::setGamepadParams(const QString &ip, quint16 port)
 {
+	QMutexLocker locker(&mGamepadParamsMutex);
 	mGamepadIp = ip;
 	mGamepadPort = port;
 }
