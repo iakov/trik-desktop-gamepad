@@ -41,7 +41,6 @@ GamepadForm::GamepadForm()
 	connectionManager->moveToThread(&thread);
 	connect(this, &GamepadForm::newConnectionParameters, this, &GamepadForm::restartVideoStream);
 	connect(this, &GamepadForm::newConnectionParameters, connectionManager, &ConnectionManager::reconnectToHost);
-	connect(&thread, &QThread::finished, connectionManager, &ConnectionManager::deleteLater);
 	setUpGamepadForm();
 	thread.start();
 }
@@ -51,6 +50,7 @@ GamepadForm::~GamepadForm()
 	thread.quit();
 	thread.wait();
 
+	delete connectionManager;
 	delete player;
 	delete mUi;
 }
@@ -493,6 +493,7 @@ void GamepadForm::changeMode(Strategies type)
 	auto oldStrategy = strategy;
 	strategy = Strategy::getStrategy(type, this);
 	connect(strategy, &Strategy::commandPrepared, this, &GamepadForm::sendCommand);
+	oldStrategy->reset();
 	oldStrategy->deleteLater();
 }
 

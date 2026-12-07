@@ -48,7 +48,7 @@ void StandardStrategy::processEvent(QEvent *event)
 		                   + (hasPressedKey(Qt::Key_Up) ? 100 : 0);
 
 		if (resultingPowerX1 != 0 || resultingPowerY1 != 0) {
-			Q_EMIT commandPrepared(QString("pad 1 %1 %2 \n").arg(resultingPowerX1).arg(resultingPowerY1));
+			Q_EMIT commandPrepared(QString("pad 1 %1 %2\n").arg(resultingPowerX1).arg(resultingPowerY1));
 		}
 		if (resultingPowerX2 != 0 || resultingPowerY2 != 0) {
 			Q_EMIT commandPrepared(QString("pad 2 %1 %2 \n").arg(resultingPowerX2).arg(resultingPowerY2));
@@ -56,7 +56,7 @@ void StandardStrategy::processEvent(QEvent *event)
 
 		// Handle 1 2 3 4 5 buttons
 		if (digits.contains(key)) {
-			Q_EMIT commandPrepared(QString("btn %1\n").arg(digits.value(key)));
+			Q_EMIT commandPrepared(QString("btn %1 down\n").arg(digits.value(key)));
 		}
 
 	} else if (event->type() == QKeyEvent::KeyRelease) {

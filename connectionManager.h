@@ -40,12 +40,11 @@ public:
 	/// checks connection
 	bool isConnected() const;
 
-	/// cache gamepad connection parameters
-	void setGamepadParams(const QString &ip, quint16 port);
-
-public slots:
+	public slots:
 	/// Reinstantiate the connection to the desired host
 	void reconnectToHost();
+	/// cache gamepad connection parameters
+	void setGamepadParams(const QString &ip, quint16 port);
 	/// TODO description
 	void write(const QString &);
 

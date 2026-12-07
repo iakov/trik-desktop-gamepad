@@ -37,28 +37,28 @@ private slots:
     void pressW_emitsPad1Forward()
     {
         mStrategy->processEvent(TestHelpers::pressKey(Qt::Key_W).get());
-        QCOMPARE(lastCommand(), QString("pad 1 0 100 \n"));
+        QCOMPARE(lastCommand(), QString("pad 1 0 100\n"));
     }
 
     // S → pad 1 backward (Y=-100)
     void pressS_emitsPad1Down()
     {
         mStrategy->processEvent(TestHelpers::pressKey(Qt::Key_S).get());
-        QCOMPARE(lastCommand(), QString("pad 1 0 -100 \n"));
+        QCOMPARE(lastCommand(), QString("pad 1 0 -100\n"));
     }
 
     // A → pad 1 left (X=-100)
     void pressA_emitsPad1Left()
     {
         mStrategy->processEvent(TestHelpers::pressKey(Qt::Key_A).get());
-        QCOMPARE(lastCommand(), QString("pad 1 -100 0 \n"));
+        QCOMPARE(lastCommand(), QString("pad 1 -100 0\n"));
     }
 
     // D → pad 1 right (X=+100)
     void pressD_emitsPad1Right()
     {
         mStrategy->processEvent(TestHelpers::pressKey(Qt::Key_D).get());
-        QCOMPARE(lastCommand(), QString("pad 1 100 0 \n"));
+        QCOMPARE(lastCommand(), QString("pad 1 100 0\n"));
     }
 
     // W+D = diagonal up-right (X=+100, Y=+100)
@@ -67,7 +67,7 @@ private slots:
     {
         mStrategy->processEvent(TestHelpers::pressKey(Qt::Key_W).get());
         mStrategy->processEvent(TestHelpers::pressKey(Qt::Key_D).get());
-        QCOMPARE(lastCommand(), QString("pad 1 100 100 \n"));
+        QCOMPARE(lastCommand(), QString("pad 1 100 100\n"));
     }
 
     // W+A: W pushes Y up (+100), A pushes X left (-100), both axes independent
@@ -77,7 +77,7 @@ private slots:
     {
         mStrategy->processEvent(TestHelpers::pressKey(Qt::Key_W).get());
         mStrategy->processEvent(TestHelpers::pressKey(Qt::Key_A).get());
-        QCOMPARE(lastCommand(), QString("pad 1 -100 100 \n"));
+        QCOMPARE(lastCommand(), QString("pad 1 -100 100\n"));
     }
 
     // W+S: W pushes Y up (+100), S pushes Y down (-100), cancel → Y=0
@@ -89,7 +89,7 @@ private slots:
         mStrategy->processEvent(TestHelpers::pressKey(Qt::Key_S).get());
         // W signal: Y=100, S resets Y to 0 → no output for (0,0), so only 1 signal
         QCOMPARE(mSpy->size(), 1);
-        QCOMPARE(lastCommand(), QString("pad 1 0 100 \n"));
+        QCOMPARE(lastCommand(), QString("pad 1 0 100\n"));
     }
 
     // Release W after pressing it → "pad 1 up"
@@ -117,7 +117,7 @@ private slots:
     {
         mStrategy->processEvent(TestHelpers::pressKey(Qt::Key_1).get());
         QCOMPARE(mSpy->size(), 1);
-        QCOMPARE(lastCommand(), QString("btn 1\n"));
+        QCOMPARE(lastCommand(), QString("btn 1 down\n"));
     }
 
     // Press 1+5 simultaneously → each held key only emits once on its press
@@ -126,8 +126,8 @@ private slots:
         mStrategy->processEvent(TestHelpers::pressKey(Qt::Key_1).get());
         mStrategy->processEvent(TestHelpers::pressKey(Qt::Key_5).get());
         QCOMPARE(mSpy->size(), 2);
-        QCOMPARE(mSpy->at(0).at(0).toString(), QString("btn 1\n"));
-        QCOMPARE(mSpy->last().at(0).toString(), QString("btn 5\n"));
+        QCOMPARE(mSpy->at(0).at(0).toString(), QString("btn 1 down\n"));
+        QCOMPARE(mSpy->last().at(0).toString(), QString("btn 5 down\n"));
     }
 
     // Escape is not a gamepad key; processEvent must ignore it
@@ -172,7 +172,7 @@ private slots:
     void autoRepeatKey_ignored()
     {
         mStrategy->processEvent(TestHelpers::pressKey(Qt::Key_W, false).get());  // initial press
-        QCOMPARE(lastCommand(), QString("pad 1 0 100 \n"));
+        QCOMPARE(lastCommand(), QString("pad 1 0 100\n"));
         mSpy->clear();
         mStrategy->processEvent(TestHelpers::pressKey(Qt::Key_W, true).get());   // auto-repeat — must be ignored
         QCOMPARE(mSpy->size(), 0);  // no new command from auto-repeat
@@ -180,6 +180,69 @@ private slots:
         mStrategy->processEvent(TestHelpers::releaseKey(Qt::Key_W).get());
         QCOMPARE(mSpy->size(), 1);
         QCOMPARE(lastCommand(), QString("pad 1 up\n"));
+    }
+
+    // Arrow keys → pad 2
+    void pressArrowUp_emitsPad2Forward()
+    {
+        mStrategy->processEvent(TestHelpers::pressKey(Qt::Key_Up).get());
+        QCOMPARE(lastCommand(), QString("pad 2 0 100 \n"));
+    }
+
+    void pressArrowDown_emitsPad2Backward()
+    {
+        mStrategy->processEvent(TestHelpers::pressKey(Qt::Key_Down).get());
+        QCOMPARE(lastCommand(), QString("pad 2 0 -100 \n"));
+    }
+
+    void pressArrowLeft_emitsPad2Left()
+    {
+        mStrategy->processEvent(TestHelpers::pressKey(Qt::Key_Left).get());
+        QCOMPARE(lastCommand(), QString("pad 2 -100 0 \n"));
+    }
+
+    void pressArrowRight_emitsPad2Right()
+    {
+        mStrategy->processEvent(TestHelpers::pressKey(Qt::Key_Right).get());
+        QCOMPARE(lastCommand(), QString("pad 2 100 0 \n"));
+    }
+
+    void pressSA_diagonal()
+    {
+        mStrategy->processEvent(TestHelpers::pressKey(Qt::Key_S).get());
+        mStrategy->processEvent(TestHelpers::pressKey(Qt::Key_A).get());
+        QCOMPARE(lastCommand(), QString("pad 1 -100 -100\n"));
+    }
+
+    void pressSD_diagonal()
+    {
+        mStrategy->processEvent(TestHelpers::pressKey(Qt::Key_S).get());
+        mStrategy->processEvent(TestHelpers::pressKey(Qt::Key_D).get());
+        QCOMPARE(lastCommand(), QString("pad 1 100 -100\n"));
+    }
+
+    void pressButton2_emitsBtn2()
+    {
+        mStrategy->processEvent(TestHelpers::pressKey(Qt::Key_2).get());
+        QCOMPARE(mSpy->size(), 1);
+        QCOMPARE(lastCommand(), QString("btn 2 down\n"));
+    }
+
+    void pressButton4_emitsBtn4()
+    {
+        mStrategy->processEvent(TestHelpers::pressKey(Qt::Key_4).get());
+        QCOMPARE(mSpy->size(), 1);
+        QCOMPARE(lastCommand(), QString("btn 4 down\n"));
+    }
+
+    void releaseBtn_noUp()
+    {
+        mStrategy->processEvent(TestHelpers::pressKey(Qt::Key_1).get());
+        QCOMPARE(mSpy->size(), 1);
+        QCOMPARE(lastCommand(), QString("btn 1 down\n"));
+        mStrategy->processEvent(TestHelpers::releaseKey(Qt::Key_1).get());
+        // Button release should NOT emit any command (single-shot edge)
+        QCOMPARE(mSpy->size(), 1);
     }
 
 private:

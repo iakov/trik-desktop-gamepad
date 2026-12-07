@@ -27,6 +27,15 @@ private slots:
         QTRY_VERIFY(mSpy->size() >= 1);
     }
 
+    // Pressing a gamepad key emits command immediately (synchronously from processEvent)
+    // why: dealWithPads() is called right after addPressedKey(), bypassing the timer
+    void pressKey_emitsImmediateCommand()
+    {
+        QSignalSpy spy(mStrategy, &Strategy::commandPrepared);
+        mStrategy->processEvent(TestHelpers::pressKey(Qt::Key_W).get());
+        QVERIFY(spy.size() > 0);
+    }
+
     // Holding W causes power to ramp up over time
     // why: each timer tick adds ±10 to power; over 30ms (~3 ticks) the abs value increases
     void holdW_rampsUp()
@@ -80,7 +89,7 @@ private slots:
     {
         mStrategy->processEvent(TestHelpers::pressKey(Qt::Key_3).get());
         QVERIFY(mSpy->size() >= 1);
-        QCOMPARE(mSpy->takeFirst().at(0).toString(), QString("btn 3\n"));
+        QCOMPARE(mSpy->takeFirst().at(0).toString(), QString("btn 3 down\n"));
     }
 
     // Releasing a key that was never pressed should not emit anything

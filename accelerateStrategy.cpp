@@ -60,21 +60,22 @@ void AccelerateStrategy::processEvent(QEvent *event)
 		if (!keyEvent) return;
 		auto key = static_cast<Qt::Key>(keyEvent->key());
 		if (allKeys.contains(key)) {
-			if (!workTimer->isActive())
-				workTimer->start(speed);
-
 			if (magicButtons.contains(key))
 				dealWithButtons(keyEvent);
 			else {
 				if (!keyEvent->isAutoRepeat()) {
-					if (eventType == QEvent::KeyPress)
+					if (eventType == QEvent::KeyPress) {
 						addPressedKey(key);
-					else
+						dealWithPads();
+					} else
 						removePressedKey(key);
 				} else if (eventType == QEvent::KeyRelease) {
 					removePressedKey(key);
 				}
 			}
+
+			if (!workTimer->isActive())
+				workTimer->start(speed);
 		}
 	}
 }
@@ -140,7 +141,7 @@ void AccelerateStrategy::dealWithPads()
 		}
 
 		if (isSomeKeyFromPad1) {
-			QString command = QString("pad 1 %1 %2 \n").arg(powers[X1]).arg(powers[Y1]);
+			QString command = QString("pad 1 %1 %2\n").arg(powers[X1]).arg(powers[Y1]);
 			Q_EMIT commandPrepared(command);
 		}
 
@@ -162,7 +163,7 @@ void AccelerateStrategy::dealWithPads()
 		}
 
 		if (isSomeKeyFromPad2) {
-			QString command = QString("pad 2 %1 %2 \n").arg(powers[X2]).arg(powers[Y2]);
+			QString command = QString("pad 2 %1 %2\n").arg(powers[X2]).arg(powers[Y2]);
 			Q_EMIT commandPrepared(command);
 		}
 	}
@@ -172,7 +173,7 @@ void AccelerateStrategy::dealWithButtons(QKeyEvent *keyEvent)
 {
 	auto key = keyEvent->key();
 	if (keyEvent->type() == QEvent::KeyPress) {
-		QString command = QString("btn %1\n").arg(digits.value(key));
+		QString command = QString("btn %1 down\n").arg(digits.value(key));
 		Q_EMIT commandPrepared(command);
 	}
 }

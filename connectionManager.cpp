@@ -28,6 +28,11 @@ ConnectionManager::ConnectionManager(QObject *parent)
 		Q_EMIT stateChanged(state);
 	});
 	connect(mKeepaliveTimer, &QTimer::timeout, this, [this]() { write("keepalive 4000\n"); });
+	connect(mSocket, &QTcpSocket::errorOccurred, this, [this](QAbstractSocket::SocketError) {
+		if (mIsConnected.load()) {
+			reconnectToHost();
+		}
+	});
 }
 
 ConnectionManager::~ConnectionManager()
@@ -71,7 +76,6 @@ void ConnectionManager::reconnectToHost()
 	mSocket->setProxy(QNetworkProxy::NoProxy);
 
 	disconnect(mSocket, &QTcpSocket::connected, this, nullptr);
-	disconnect(mSocket, &QTcpSocket::errorOccurred, this, nullptr);
 
 	QString ip;
 	quint16 port {};
@@ -97,12 +101,6 @@ void ConnectionManager::reconnectToHost()
 	connect(mSocket, &QTcpSocket::connected, this, [this, timeoutTimer]() {
 		timeoutTimer->deleteLater();
 		mKeepaliveTimer->start(3000);
-	});
-
-	connect(mSocket, &QTcpSocket::errorOccurred, this, [this, timeoutTimer](QAbstractSocket::SocketError) {
-		timeoutTimer->deleteLater();
-		mSocket->abort();
-		Q_EMIT connectionFailed();
 	});
 
 	mSocket->connectToHost(ip, port);
