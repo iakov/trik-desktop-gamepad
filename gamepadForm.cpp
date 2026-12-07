@@ -497,7 +497,7 @@ void GamepadForm::changeMode(Strategies type)
 	auto oldStrategy = strategy;
 	strategy = Strategy::getStrategy(type, this);
 	connect(strategy, &Strategy::commandPrepared, this, &GamepadForm::sendCommand);
-	delete oldStrategy;
+	oldStrategy->deleteLater();
 }
 
 void GamepadForm::dealWithApplicationState(Qt::ApplicationState state)
