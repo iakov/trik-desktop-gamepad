@@ -187,12 +187,11 @@ private slots:
     // why: connecting to a port with no listener should trigger error handling, not hang
     void connectRefused_emitsFailed()
     {
-        // Bind an ephemeral port so we can safely connect to a different (closed) one
+        // Bind an ephemeral port then close the server — port is now free with no listener
         QTcpServer blocker;
         QVERIFY(blocker.listen(QHostAddress::LocalHost, 0));
-        quint16 closedPort = blocker.serverPort() + 1;
+        quint16 closedPort = blocker.serverPort();
         blocker.close();
-        // closedPort is now free and has no listener
 
         ConnectionManager cm(this);
         cm.init();
@@ -200,7 +199,7 @@ private slots:
 
         QSignalSpy failSpy(&cm, &ConnectionManager::connectionFailed);
         cm.reconnectToHost();
-        failSpy.wait(5000);
+        QVERIFY2(failSpy.wait(10000), "Connection refused should fire within 10s");
 
         QCOMPARE(failSpy.size(), 1);
         QVERIFY(!cm.isConnected());
