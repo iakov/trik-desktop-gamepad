@@ -87,7 +87,8 @@ private slots:
     {
         mStrategy->processEvent(pressKey(Qt::Key_W));
         mStrategy->processEvent(pressKey(Qt::Key_S));
-        // W signal: Y=100, S resets Y to 0 → no output for (0,0), so last is from W
+        // W signal: Y=100, S resets Y to 0 → no output for (0,0), so only 1 signal
+        QCOMPARE(mSpy->size(), 1);
         QCOMPARE(lastCommand(), QString("pad 1 0 100 \n"));
     }
 
