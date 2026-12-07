@@ -26,7 +26,6 @@ ConnectionManager::ConnectionManager(QSettings *settings, QObject *parent)
 
 ConnectionManager::~ConnectionManager()
 {
-	reset();
 }
 
 void ConnectionManager::init()
