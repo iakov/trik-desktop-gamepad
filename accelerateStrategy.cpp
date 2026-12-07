@@ -68,6 +68,8 @@ void AccelerateStrategy::processEvent(QEvent *event)
 						addPressedKey(key);
 					else
 						removePressedKey(key);
+				} else if (eventType == QEvent::KeyRelease) {
+					removePressedKey(key);
 				}
 			}
 		}
