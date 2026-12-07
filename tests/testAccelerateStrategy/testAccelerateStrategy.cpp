@@ -32,14 +32,13 @@ private slots:
     void holdW_rampsUp()
     {
         mStrategy->processEvent(pressKey(Qt::Key_W));
-        QTest::qWait(15);  // let one timer tick fire
+        mSpy->wait(100);  // wait for at least one timer tick
         mSpy->wait(1000);  // wait for more ticks
 
-        if (mSpy->size() >= 2) {
-            int firstVal = mSpy->at(0).at(0).toString().section(' ', 2, 2).toInt();
-            int lastVal = mSpy->at(mSpy->size() - 1).at(0).toString().section(' ', 2, 2).toInt();
-            QVERIFY2(qAbs(lastVal) >= qAbs(firstVal), "Power should ramp up over time");
-        }
+        QVERIFY(mSpy->size() >= 2);
+        int firstVal = mSpy->at(0).at(0).toString().section(' ', 2, 2).toInt();
+        int lastVal = mSpy->at(mSpy->size() - 1).at(0).toString().section(' ', 2, 2).toInt();
+        QVERIFY2(qAbs(lastVal) >= qAbs(firstVal), "Power should ramp up over time");
     }
 
     // Holding W for longer clamps at ±100
@@ -142,8 +141,8 @@ private slots:
             if (args.at(0).toString() == "pad 1 up\n")
                 foundPadUp = true;
         }
-        QVERIFY2(foundPadUp || signalsAfterAutoRepeat == 0,
-            "Auto-repeat either produced 0 signals or the release still triggered pad up");
+        QVERIFY2(foundPadUp, "Release should emit pad 1 up after auto-repeat");
+        QVERIFY2(signalsAfterAutoRepeat == 0, "Auto-repeat should not produce any signals");
     }
 
     // Non-QKeyEvent must not crash and must emit 0 signals

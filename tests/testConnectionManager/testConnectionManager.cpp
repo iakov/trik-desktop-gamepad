@@ -189,8 +189,7 @@ private slots:
 
         if (cm.isConnected()) {
             cm.write("hello\n");
-            QTest::qWait(200);
-            QVERIFY(server.receivedContains("hello"));
+            QVERIFY(server.awaitReceived("hello"));
         } else {
             QSKIP("Could not establish test connection");
         }

@@ -34,7 +34,7 @@ private slots:
     }
 
     // W → pad 1 forward (Y=+100)
-    void pressW_emitsPad1Up()
+    void pressW_emitsPad1Forward()
     {
         mStrategy->processEvent(pressKey(Qt::Key_W));
         QCOMPARE(lastCommand(), QString("pad 1 0 100 \n"));
