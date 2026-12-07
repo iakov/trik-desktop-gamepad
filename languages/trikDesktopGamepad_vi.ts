@@ -145,12 +145,12 @@
         <translation></translation>
     </message>
     <message>
-        <location filename="../gamepadForm.cpp" line="+229"/>
+        <location filename="../gamepadForm.cpp" line="+231"/>
         <source>Couldn&apos;t connect to robot</source>
         <translation>Không thể kết nối với robot</translation>
     </message>
     <message>
-        <location line="+394"/>
+        <location line="+390"/>
         <source>&amp;Connection</source>
         <translation>&amp;Kết nối</translation>
     </message>
