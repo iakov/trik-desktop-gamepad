@@ -23,16 +23,19 @@ AccelerateStrategy::AccelerateStrategy(int currentSpeed, QObject *parent)
 	: Strategy(parent)
 	, speed(currentSpeed)
 {
+	stopTimerForPad1 = new QTimer(this);
+	stopTimerForPad2 = new QTimer(this);
+	workTimer = new QTimer(this);
 
-	connect(&stopTimerForPad1, &QTimer::timeout, this, [this]() {
-		stopTimerForPad1.stop();
+	connect(stopTimerForPad1, &QTimer::timeout, this, [this]() {
+		stopTimerForPad1->stop();
 		stopPads(1);
 	});
-	connect(&stopTimerForPad2, &QTimer::timeout, this, [this]() {
-		stopTimerForPad2.stop();
+	connect(stopTimerForPad2, &QTimer::timeout, this, [this]() {
+		stopTimerForPad2->stop();
 		stopPads(2);
 	});
-	connect(&workTimer, &QTimer::timeout, this, &AccelerateStrategy::dealWithPads);
+	connect(workTimer, &QTimer::timeout, this, &AccelerateStrategy::dealWithPads);
 
 	pad1 = {Qt::Key_W, Qt::Key_A, Qt::Key_S, Qt::Key_D};
 	pad2 = {Qt::Key_Left, Qt::Key_Right, Qt::Key_Up, Qt::Key_Down};
@@ -57,8 +60,8 @@ void AccelerateStrategy::processEvent(QEvent *event)
 		if (!keyEvent) return;
 		auto key = static_cast<Qt::Key>(keyEvent->key());
 		if (allKeys.contains(key)) {
-			if (!workTimer.isActive())
-				workTimer.start(speed);
+			if (!workTimer->isActive())
+				workTimer->start(speed);
 
 			if (magicButtons.contains(key))
 				dealWithButtons(keyEvent);
@@ -103,7 +106,7 @@ void AccelerateStrategy::stopPads(int padNumber)
 	}
 
 	if (!pad1WasActive && !pad2WasActive)
-		workTimer.stop();
+		workTimer->stop();
 }
 
 void AccelerateStrategy::dealWithPads()
@@ -115,7 +118,7 @@ void AccelerateStrategy::dealWithPads()
 		bool isSomeKeyFromPad1 = false;
 		for (auto &&pad1Key : qAsConst(pad1)) {
 			if (hasPressedKey(pad1Key)) {
-				stopTimerForPad1.start(2 * speed + 100);
+				stopTimerForPad1->start(2 * speed + 100);
 				isSomeKeyFromPad1 = true;
 				pad1WasActive = true;
 				Power index = indices.value(pad1Key);
@@ -137,7 +140,7 @@ void AccelerateStrategy::dealWithPads()
 		bool isSomeKeyFromPad2 = false;
 		for (auto &&pad2Key : qAsConst(pad2)) {
 			if (hasPressedKey(pad2Key)) {
-				stopTimerForPad2.start(2 * speed + 100);
+				stopTimerForPad2->start(2 * speed + 100);
 				isSomeKeyFromPad2 = true;
 				pad2WasActive = true;
 				Power index = indices.value(pad2Key);

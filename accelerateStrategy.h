@@ -62,8 +62,8 @@ private:
 	/// variables for setting 0 to PowerVariables if they were not pressed more than 1 tact
 	QMap<Power, int> cntPowers;
 
-	QTimer stopTimerForPad1;
-	QTimer stopTimerForPad2;
+	QTimer *stopTimerForPad1 {};
+	QTimer *stopTimerForPad2 {};
 	bool pad1WasActive {false};
 	bool pad2WasActive {false};
 
@@ -71,7 +71,7 @@ private:
 	QSet<int> pad2;
 	QSet<int> magicButtons;
 	QSet<int> allKeys;
-	QTimer workTimer;
+	QTimer *workTimer {};
 
 	/// defines period of time to check dealWithPads
 	int speed;
