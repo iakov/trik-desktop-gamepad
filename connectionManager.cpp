@@ -53,8 +53,12 @@ void ConnectionManager::write(const QString &data)
 
 void ConnectionManager::reset()
 {
-	mKeepaliveTimer->stop();
-	mSocket->disconnectFromHost();
+	if (mKeepaliveTimer) {
+		mKeepaliveTimer->stop();
+	}
+	if (mSocket) {
+		mSocket->disconnectFromHost();
+	}
 	Q_EMIT dataWasWritten(-1); // simulate disconnect
 }
 
