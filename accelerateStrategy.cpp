@@ -178,6 +178,8 @@ void AccelerateStrategy::checkPower(int &power, int &cnt, const QSet<Qt::Key> &s
 			} else {
 				cnt++;
 			}
+		} else {
+			cnt = 0;
 		}
 	}
 }
