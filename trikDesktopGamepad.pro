@@ -16,9 +16,9 @@
 # project. See git revision history for detailed changes.
 
 # Requesting more warnings
-QMAKE_CXXFLAGS += -Wall -Wextra -Wpedantic -Wold-style-cast -Wconversion
+QMAKE_CXXFLAGS += -Wall -Wextra -Wpedantic -Wold-style-cast
 QMAKE_CXXFLAGS += -Winit-self -Wunreachable-code
-QMAKE_CXXFLAGS += -Werror -Wno-conversion
+QMAKE_CXXFLAGS += -Werror
 
 # Suppressing warnings in Qt system headers files
 QMAKE_CXXFLAGS += -isystem "$$[QT_INSTALL_HEADERS]"

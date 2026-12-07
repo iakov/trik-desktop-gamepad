@@ -49,15 +49,14 @@ void StandardStrategy::processEvent(QEvent *event)
 
 		if (resultingPowerX1 != 0 || resultingPowerY1 != 0) {
 			Q_EMIT commandPrepared(QString("pad 1 %1 %2 \n").arg(resultingPowerX1).arg(resultingPowerY1));
-		} else if (resultingPowerX2 != 0 || resultingPowerY2 != 0) {
+		}
+		if (resultingPowerX2 != 0 || resultingPowerY2 != 0) {
 			Q_EMIT commandPrepared(QString("pad 2 %1 %2 \n").arg(resultingPowerX2).arg(resultingPowerY2));
 		}
 
 		// Handle 1 2 3 4 5 buttons
-		for (auto it = digits.constBegin(); it != digits.constEnd(); ++it) {
-			if (mPressedKeys.contains(it.key())) {
-				Q_EMIT commandPrepared(QString("btn %1\n").arg(it.value()));
-			}
+		if (digits.contains(key)) {
+			Q_EMIT commandPrepared(QString("btn %1\n").arg(digits.value(key)));
 		}
 
 	} else if (event->type() == QKeyEvent::KeyRelease) {

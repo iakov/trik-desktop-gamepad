@@ -176,7 +176,7 @@ Boutons activés.</translation>
         <translation>Impossible de se connecter au robot</translation>
     </message>
     <message>
-        <location line="+378"/>
+        <location line="+394"/>
         <source>&amp;Connection</source>
         <translation>&amp;Connexion</translation>
     </message>

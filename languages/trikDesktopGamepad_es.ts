@@ -140,7 +140,7 @@
         <translation>No se pudo conectar al robot</translation>
     </message>
     <message>
-        <location line="+378"/>
+        <location line="+394"/>
         <source>&amp;Connection</source>
         <translation>&amp;Conexión</translation>
     </message>

@@ -119,14 +119,13 @@ private slots:
         QCOMPARE(lastCommand(), QString("btn 1\n"));
     }
 
-    // Press 1+5 simultaneously → both btn 1 and btn 5 emitted
-    // Last signal is btn 5 (digit loop iterates 1..5 in ascending order)
+    // Press 1+5 simultaneously → each held key only emits once on its press
     void pressButtons1and5()
     {
         mStrategy->processEvent(pressKey(Qt::Key_1));
         mStrategy->processEvent(pressKey(Qt::Key_5));
-        QCOMPARE(mSpy->size(), 3);
-        QCOMPARE(mSpy->at(1).at(0).toString(), QString("btn 1\n"));
+        QCOMPARE(mSpy->size(), 2);
+        QCOMPARE(mSpy->at(0).at(0).toString(), QString("btn 1\n"));
         QCOMPARE(mSpy->last().at(0).toString(), QString("btn 5\n"));
     }
 

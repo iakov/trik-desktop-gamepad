@@ -235,7 +235,16 @@ void GamepadForm::showConnectionFailedMessage()
 void GamepadForm::setFontToPadButtons()
 {
 	const int id = QFontDatabase::addApplicationFont(":/fonts/freemono.ttf");
-	const QString family = QFontDatabase::applicationFontFamilies(id).at(0);
+	if (id == -1) {
+		qWarning() << "Failed to load font resource :/fonts/freemono.ttf";
+		return;
+	}
+	const QStringList families = QFontDatabase::applicationFontFamilies(id);
+	if (families.isEmpty()) {
+		qWarning() << "No font families found for loaded font";
+		return;
+	}
+	const QString family = families.at(0);
 	const int pointSize = 50;
 	QFont font(family, pointSize);
 
@@ -410,6 +419,9 @@ void GamepadForm::setUpControlButtonsHash()
 	controlButtonsHash.insert(Qt::Key_Right, mUi->buttonPad2Right);
 	controlButtonsHash.insert(Qt::Key_Up, mUi->buttonPad2Up);
 	controlButtonsHash.insert(Qt::Key_Down, mUi->buttonPad2Down);
+	for (auto it = controlButtonsHash.constBegin(); it != controlButtonsHash.constEnd(); ++it) {
+		mReverseButtonHash.insert(it.value(), it.key());
+	}
 }
 
 void GamepadForm::setLabels()
@@ -482,10 +494,10 @@ void GamepadForm::sendCommand(const QString &command)
 
 void GamepadForm::changeMode(Strategies type)
 {
-	auto oldStratedy = strategy;
+	auto oldStrategy = strategy;
 	strategy = Strategy::getStrategy(type, this);
 	connect(strategy, &Strategy::commandPrepared, this, &GamepadForm::sendCommand);
-	delete oldStratedy;
+	delete oldStrategy;
 }
 
 void GamepadForm::dealWithApplicationState(Qt::ApplicationState state)
@@ -520,33 +532,37 @@ void GamepadForm::saveImageToClipboard(QVideoFrame buffer)
 				imageFormat);
 #endif
 		} else {
-			int width = frame.width();
-			int height = frame.height();
-			int size = height * width;
+			qsizetype width = frame.width();
+			qsizetype height = frame.height();
+			qsizetype size = height * width;
 #ifdef TRIK_USE_QT6
 			const uchar *data = frame.bits(0);
 #else
 			const uchar *data = frame.bits();
 #endif
 
-			img = QImage(width, height, QImage::Format_RGB32);
-			/// converting from yuv420 to rgb32
-			for (int i = 0; i < height; i++)
-				for (int j = 0; j < width; j++) {
-					int y = static_cast<int>(data[i * width + j]);
-					int u = static_cast<int>(data[(i / 2) * (width / 2) + (j / 2) + size]);
-					int v = static_cast<int>(
-						data[(i / 2) * (width / 2) + (j / 2) + size + (size / 4)]);
+			qsizetype uvWidth = (width + 1) / 2;
+				qsizetype uvHeight = (height + 1) / 2;
+				qsizetype uvSize = uvWidth * uvHeight;
+				img = QImage(width, height, QImage::Format_RGB32);
+				/// converting from yuv420 to rgb32
+				for (qsizetype i = 0; i < height; i++)
+					for (qsizetype j = 0; j < width; j++) {
+						int y = static_cast<int>(data[i * width + j]);
+						int u = static_cast<int>(
+							data[(i / 2) * uvWidth + (j / 2) + size]);
+						int v = static_cast<int>(
+							data[(i / 2) * uvWidth + (j / 2) + size + uvSize]);
 
-					int r = y + int(1.13983 * (v - 128));
-					int g = y - int(0.39465 * (u - 128)) - int(0.58060 * (v - 128));
-					int b = y + int(2.03211 * (u - 128));
+					int r = y + int(1.402 * (v - 128));
+					int g = y - int(0.344136 * (u - 128)) - int(0.714136 * (v - 128));
+					int b = y + int(1.772 * (u - 128));
 
 					r = qBound(0, r, 255);
 					g = qBound(0, g, 255);
 					b = qBound(0, b, 255);
 
-					img.setPixel(j, i, qRgb(r, g, b));
+					reinterpret_cast<QRgb *>(img.scanLine(i))[j] = qRgb(r, g, b);
 				}
 		}
 
@@ -589,7 +605,7 @@ void GamepadForm::handleButtonPress(QWidget *widget)
 	QPushButton *padButton = qobject_cast<QPushButton *>(widget);
 	if (!padButton) return;
 	padButton->setChecked(true);
-	auto key = controlButtonsHash.key(padButton);
+	auto key = mReverseButtonHash.value(padButton);
 	QKeyEvent keyEvent(QEvent::KeyPress, key, Qt::NoModifier);
 	strategy->processEvent(&keyEvent);
 }
@@ -599,7 +615,7 @@ void GamepadForm::handleButtonRelease(QWidget *widget)
 	QPushButton *padButton = qobject_cast<QPushButton *>(widget);
 	if (!padButton) return;
 	padButton->setChecked(false);
-	auto key = controlButtonsHash.key(padButton);
+	auto key = mReverseButtonHash.value(padButton);
 	QKeyEvent keyEvent(QEvent::KeyRelease, key, Qt::NoModifier);
 	strategy->processEvent(&keyEvent);
 }
