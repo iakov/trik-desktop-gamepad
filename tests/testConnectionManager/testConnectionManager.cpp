@@ -254,7 +254,7 @@ private slots:
         ConnectionManager cm(&settings, this);
         cm.init();
         cm.write("test\n");  // no connection established — should not crash
-        QVERIFY(true);
+        QVERIFY(!cm.isConnected());
     }
 };
 
