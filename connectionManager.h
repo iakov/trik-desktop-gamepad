@@ -61,7 +61,7 @@ signals:
 	/// TODO description
 	void stateChanged(QAbstractSocket::SocketState socketState);
 	/// TODO description
-	void dataWasWritten(int);
+	void dataWasWritten(qint64);
 	/// TODO description
 	void connectionFailed();
 

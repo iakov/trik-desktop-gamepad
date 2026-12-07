@@ -105,7 +105,7 @@ private Q_SLOTS:
 
 	void checkSocket(QAbstractSocket::SocketState state);
 
-	void checkBytesWritten(int result);
+	void checkBytesWritten(qint64 result);
 
 	void showConnectionFailedMessage();
 

@@ -47,7 +47,7 @@ bool ConnectionManager::isConnected() const
 void ConnectionManager::write(const QString &data)
 {
 	qint64 result = mSocket->write(data.toLatin1());
-	Q_EMIT dataWasWritten(static_cast<int>(result));
+	Q_EMIT dataWasWritten(result);
 }
 
 void ConnectionManager::reset()

@@ -215,7 +215,7 @@ void GamepadForm::checkSocket(QAbstractSocket::SocketState state)
 	}
 }
 
-void GamepadForm::checkBytesWritten(int result)
+void GamepadForm::checkBytesWritten(qint64 result)
 {
 	if (result == -1) {
 		setButtonsEnabled(false);
