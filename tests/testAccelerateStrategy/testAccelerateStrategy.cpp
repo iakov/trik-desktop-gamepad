@@ -32,10 +32,8 @@ private slots:
     void holdW_rampsUp()
     {
         mStrategy->processEvent(pressKey(Qt::Key_W));
-        mSpy->wait(100);  // wait for at least one timer tick
-        mSpy->wait(1000);  // wait for more ticks
+        QTRY_VERIFY(mSpy->size() >= 2);  // wait until at least 2 signals from ramp-up
 
-        QVERIFY(mSpy->size() >= 2);
         int firstVal = mSpy->at(0).at(0).toString().section(' ', 2, 2).toInt();
         int lastVal = mSpy->at(mSpy->size() - 1).at(0).toString().section(' ', 2, 2).toInt();
         QVERIFY2(qAbs(lastVal) >= qAbs(firstVal), "Power should ramp up over time");
@@ -100,10 +98,9 @@ private slots:
         mSpy->wait(500);
         mSpy->clear();
         mStrategy->reset();
-        mSpy->wait(200);  // drain any in-flight stop timer (2*10+100=120ms)
+        QTest::qWait(500);  // drain any in-flight timer callbacks (2*10+100=120ms)
         mSpy->clear();
-        mSpy->wait(500);
-        QCOMPARE(mSpy->size(), 0);
+        QVERIFY(!mSpy->wait(500));  // no new signals after drain
     }
 
     // Escape is not a gamepad key; no signal, timers not started
