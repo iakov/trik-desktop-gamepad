@@ -23,21 +23,24 @@ AccelerateStrategy::AccelerateStrategy(int currentSpeed, QObject *parent)
 	: Strategy(parent)
 	, speed(currentSpeed)
 {
+	stopTimerForPad1 = new QTimer(this);
+	stopTimerForPad2 = new QTimer(this);
+	workTimer = new QTimer(this);
 
-	connect(&stopTimerForPad1, &QTimer::timeout, this, [this]() {
-		stopTimerForPad1.stop();
+	connect(stopTimerForPad1, &QTimer::timeout, this, [this]() {
+		stopTimerForPad1->stop();
 		stopPads(1);
 	});
-	connect(&stopTimerForPad2, &QTimer::timeout, this, [this]() {
-		stopTimerForPad2.stop();
+	connect(stopTimerForPad2, &QTimer::timeout, this, [this]() {
+		stopTimerForPad2->stop();
 		stopPads(2);
 	});
-	connect(&workTimer, &QTimer::timeout, this, &AccelerateStrategy::dealWithPads);
+	connect(workTimer, &QTimer::timeout, this, &AccelerateStrategy::dealWithPads);
 
 	pad1 = {Qt::Key_W, Qt::Key_A, Qt::Key_S, Qt::Key_D};
 	pad2 = {Qt::Key_Left, Qt::Key_Right, Qt::Key_Up, Qt::Key_Down};
 	magicButtons = {Qt::Key_1, Qt::Key_2, Qt::Key_3, Qt::Key_4, Qt::Key_5};
-	allKeys = pad1 + pad2 + magicButtons;
+	allKeys = pad1 | pad2 | magicButtons;
 
 	powers = {{X1, 0}, {Y1, 0}, {X2, 0}, {Y2, 0}};
 
@@ -57,26 +60,37 @@ void AccelerateStrategy::processEvent(QEvent *event)
 		if (!keyEvent) return;
 		auto key = static_cast<Qt::Key>(keyEvent->key());
 		if (allKeys.contains(key)) {
-			if (!workTimer.isActive())
-				workTimer.start(speed);
-
 			if (magicButtons.contains(key))
 				dealWithButtons(keyEvent);
 			else {
 				if (!keyEvent->isAutoRepeat()) {
-					if (eventType == QEvent::KeyPress)
-						mPressedKeys += key;
-					else
-						mPressedKeys -= key;
+					if (eventType == QEvent::KeyPress) {
+						addPressedKey(key);
+						dealWithPads();
+					} else
+						removePressedKey(key);
+				} else if (eventType == QEvent::KeyRelease) {
+					removePressedKey(key);
 				}
 			}
+
+			if (!workTimer->isActive())
+				workTimer->start(speed);
 		}
 	}
 }
 
 void AccelerateStrategy::setSpeed(int newSpeed)
 {
-	speed = newSpeed;
+	speed = std::max(10, newSpeed);
+}
+
+void AccelerateStrategy::reset()
+{
+	Strategy::reset();
+	stopTimerForPad1->stop();
+	stopTimerForPad2->stop();
+	workTimer->stop();
 }
 
 void AccelerateStrategy::stopPads(int padNumber)
@@ -86,7 +100,7 @@ void AccelerateStrategy::stopPads(int padNumber)
 	switch (padNumber) {
 	case 1:
 		powers[X1] = powers[Y1] = 0;
-		cntPowers[X1] = cntPowers[X1] = 0;
+		cntPowers[X1] = cntPowers[Y1] = 0;
 		pad1WasActive = false;
 		Q_EMIT commandPrepared(padUp.arg(1));
 		break;
@@ -101,19 +115,19 @@ void AccelerateStrategy::stopPads(int padNumber)
 	}
 
 	if (!pad1WasActive && !pad2WasActive)
-		workTimer.stop();
+		workTimer->stop();
 }
 
 void AccelerateStrategy::dealWithPads()
 {
 
-	if (!mPressedKeys.empty()) {
+	if (!pressedKeysEmpty()) {
 
 		// for pad1
 		bool isSomeKeyFromPad1 = false;
 		for (auto &&pad1Key : qAsConst(pad1)) {
-			if (mPressedKeys.contains(pad1Key)) {
-				stopTimerForPad1.start(2 * speed + 100);
+			if (hasPressedKey(pad1Key)) {
+				stopTimerForPad1->start(2 * speed + 100);
 				isSomeKeyFromPad1 = true;
 				pad1WasActive = true;
 				Power index = indices.value(pad1Key);
@@ -127,15 +141,15 @@ void AccelerateStrategy::dealWithPads()
 		}
 
 		if (isSomeKeyFromPad1) {
-			QString command = QString("pad 1 %1 %2 \n").arg(powers[X1]).arg(powers[Y1]);
+			QString command = QString("pad 1 %1 %2\n").arg(powers[X1]).arg(powers[Y1]);
 			Q_EMIT commandPrepared(command);
 		}
 
 		// for pad2
 		bool isSomeKeyFromPad2 = false;
 		for (auto &&pad2Key : qAsConst(pad2)) {
-			if (mPressedKeys.contains(pad2Key)) {
-				stopTimerForPad2.start(2 * speed + 100);
+			if (hasPressedKey(pad2Key)) {
+				stopTimerForPad2->start(2 * speed + 100);
 				isSomeKeyFromPad2 = true;
 				pad2WasActive = true;
 				Power index = indices.value(pad2Key);
@@ -149,7 +163,7 @@ void AccelerateStrategy::dealWithPads()
 		}
 
 		if (isSomeKeyFromPad2) {
-			QString command = QString("pad 2 %1 %2 \n").arg(powers[X2]).arg(powers[Y2]);
+			QString command = QString("pad 2 %1 %2\n").arg(powers[X2]).arg(powers[Y2]);
 			Q_EMIT commandPrepared(command);
 		}
 	}
@@ -159,17 +173,17 @@ void AccelerateStrategy::dealWithButtons(QKeyEvent *keyEvent)
 {
 	auto key = keyEvent->key();
 	if (keyEvent->type() == QEvent::KeyPress) {
-		QString command = QString("btn " + QString::number(digits.value(key)) + "\n");
+		QString command = QString("btn %1 down\n").arg(digits.value(key));
 		Q_EMIT commandPrepared(command);
 	}
 }
 
-void AccelerateStrategy::checkPower(int &power, int &cnt, QSet<Qt::Key> set)
+void AccelerateStrategy::checkPower(int &power, int &cnt, const QSet<Qt::Key> &set)
 {
 	if (power) {
 		bool contains = false;
-		for (auto key : set) {
-			contains = contains || mPressedKeys.contains(key);
+		for (const auto &key : set) {
+			contains = contains || hasPressedKey(key);
 		}
 		if (!contains) {
 			if (cnt) {
@@ -178,6 +192,8 @@ void AccelerateStrategy::checkPower(int &power, int &cnt, QSet<Qt::Key> set)
 			} else {
 				cnt++;
 			}
+		} else {
+			cnt = 0;
 		}
 	}
 }

@@ -22,7 +22,7 @@
 #include <QtCore/QVector>
 
 /// is used to get needed instance
-enum class Strategies { standartStrategy = 0, accelerateStrategy, TOTAL };
+enum class Strategies { standardStrategy = 0, accelerateStrategy, TOTAL };
 
 /// class that generates commands
 class Strategy : public QObject
@@ -33,7 +33,7 @@ public:
 	/// method that encapsulates logic for generating commands
 	virtual void processEvent(QEvent *event) = 0;
 	/// method that do all keys not pressed
-	void reset();
+	virtual void reset();
 
 	/// method that is used in GUI to get needed instance in run-time
 	static Strategy *getStrategy(Strategies type, QObject *parent);
@@ -47,5 +47,13 @@ protected:
 		: QObject(parent)
 	{
 	}
+	const QSet<int> &pressedKeys() const { return mPressedKeys; }
+	void addPressedKey(int key) { mPressedKeys += key; }
+	void removePressedKey(int key) { mPressedKeys -= key; }
+	bool hasPressedKey(int key) const { return mPressedKeys.contains(key); }
+	bool pressedKeysIntersects(const QSet<int> &keys) const { return mPressedKeys.intersects(keys); }
+	bool pressedKeysEmpty() const { return mPressedKeys.empty(); }
+
+private:
 	QSet<int> mPressedKeys;
 };

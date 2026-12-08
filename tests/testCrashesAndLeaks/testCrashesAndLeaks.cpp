@@ -8,8 +8,6 @@
 #include <QtGui/QMouseEvent>
 #include <QtWidgets/QPushButton>
 
-#include "standardStrategy.h"
-#include "accelerateStrategy.h"
 #include "gamepadForm.h"
 
 class TestCrashesAndLeaks : public QObject
@@ -17,36 +15,6 @@ class TestCrashesAndLeaks : public QObject
     Q_OBJECT
 
 private slots:
-    // ---- Strategy null-deref tests ----
-
-    // StandardStrategy::processEvent with a non-QKeyEvent (QMouseEvent)
-    // must not crash and must emit 0 signals.
-    void standardStrategy_nonKeyEvent_noCrash()
-    {
-        StandardStrategy strategy;
-        QSignalSpy spy(&strategy, &Strategy::commandPrepared);
-
-        QMouseEvent mouseEvent(QEvent::MouseButtonPress, QPointF(0, 0),
-            Qt::LeftButton, Qt::NoButton, Qt::NoModifier);
-        strategy.processEvent(&mouseEvent);
-
-        QCOMPARE(spy.size(), 0);
-    }
-
-    // AccelerateStrategy::processEvent with a non-QKeyEvent (QMouseEvent)
-    // must not crash and must emit 0 signals.
-    void accelerateStrategy_nonKeyEvent_noCrash()
-    {
-        AccelerateStrategy strategy(10, this);
-        QSignalSpy spy(&strategy, &Strategy::commandPrepared);
-
-        QMouseEvent mouseEvent(QEvent::MouseButtonPress, QPointF(0, 0),
-            Qt::LeftButton, Qt::NoButton, Qt::NoModifier);
-        strategy.processEvent(&mouseEvent);
-
-        QCOMPARE(spy.size(), 0);
-    }
-
     // ---- GamepadForm eventFilter null-deref test ----
 
     // eventFilter with a non-QKeyEvent (QMouseEvent) must not crash

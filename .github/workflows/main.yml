@@ -48,7 +48,7 @@ jobs:
             git config --global core.autocrlf true
 
       - name: QMake
-        run: 'qmake trikDesktopGamepad.pro CONFIG+=release CONFIG+=sanitize CONFIG+=sanitize-address CONFIG+=tests'
+        run: 'qmake trikDesktopGamepad.pro CONFIG+=release CONFIG+=sanitize CONFIG+=sanitize-address CONFIG+=sanitize-undefined CONFIG+=tests'
 
       - name: QMake all
         timeout-minutes: 1
@@ -67,10 +67,10 @@ jobs:
 
       - name: Make check
         timeout-minutes: 5
-        continue-on-error: true
         run: |
           export QT_QPA_PLATFORM=offscreen
-          export ASAN_OPTIONS=detect_leaks=1:detect_stack_use_after_return=1:detect_odr_violation=1:strict_init_order=1:strict_string_checks=1:allocator_may_return_null=1:halt_on_error=1:abort_on_error=1:print_stats=1:atexit=1:suppressions=$PWD/lsan.supp
+          export ASAN_OPTIONS=detect_leaks=1:detect_stack_use_after_return=1:detect_odr_violation=1:strict_init_order=1:strict_string_checks=1:detect_invalid_pointer_pairs=2:detect_container_overflow=1:allocator_may_return_null=1:halt_on_error=1:abort_on_error=1:print_stats=1:atexit=1:suppressions=$PWD/lsan.supp
+          export UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1:suppressions=$PWD/ubsan.supp
           cd tests
           qmake tests.pro CONFIG+=release CONFIG+=testcase
           make check -k -j $(nproc)
@@ -191,3 +191,10 @@ jobs:
       - name: Make all
         timeout-minutes: 10
         run: make -j $(nproc) all
+
+      - name: Make check
+        timeout-minutes: 5
+        run: |
+          cd tests
+          qmake tests.pro CONFIG+=release CONFIG+=testcase
+          make check -k -j $(nproc)

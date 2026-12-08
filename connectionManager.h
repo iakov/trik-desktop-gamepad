@@ -17,11 +17,11 @@
 
 #pragma once
 
+#include <atomic>
+
 #include <QtNetwork/QTcpSocket>
-#include <QtCore/QIODevice>
-#include <QScopedPointer>
+#include <QMutex>
 #include <QTimer>
-#include <QSettings>
 
 /// TODO description
 class ConnectionManager : public QObject
@@ -30,23 +30,21 @@ class ConnectionManager : public QObject
 	Q_DISABLE_COPY(ConnectionManager)
 
 public:
-	/// Create new ConnectionManager for given settings
-	explicit ConnectionManager(QSettings *settings, QObject *parent = nullptr);
+	/// Create new ConnectionManager
+	explicit ConnectionManager(QObject *parent = nullptr);
 	~ConnectionManager();
 
 	/// inits manager after moved to correct thread
 	void init();
 
-	/// set camera and gamepad connection parameters
-	void setCameraAndGamepad(const QString &cameraIp, const QString &cameraPort, const QString &gamepadIp,
-		quint16 gamepadPort);
-
 	/// checks connection
 	bool isConnected() const;
 
-public slots:
+	public slots:
 	/// Reinstantiate the connection to the desired host
 	void reconnectToHost();
+	/// cache gamepad connection parameters
+	void setGamepadParams(const QString &ip, quint16 port);
 	/// TODO description
 	void write(const QString &);
 
@@ -57,12 +55,15 @@ signals:
 	/// TODO description
 	void stateChanged(QAbstractSocket::SocketState socketState);
 	/// TODO description
-	void dataWasWritten(int);
+	void dataWasWritten(qint64);
 	/// TODO description
 	void connectionFailed();
 
 private:
-	QTcpSocket *mSocket {};
-	QTimer *mKeepaliveTimer {};
-	QSettings *mSettings; // No ownership
+	QTcpSocket *mSocket {}; // Has ownership
+	QTimer *mKeepaliveTimer {}; // Has ownership
+	std::atomic<bool> mIsConnected{false};
+	QMutex mGamepadParamsMutex;
+	QString mGamepadIp;
+	quint16 mGamepadPort {};
 };

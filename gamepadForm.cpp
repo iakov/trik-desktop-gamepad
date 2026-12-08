@@ -21,8 +21,6 @@
 
 #include <QtWidgets/QMessageBox>
 #include <QtGui/QKeyEvent>
-
-#include <QtNetwork/QNetworkRequest>
 #include <QtGui/QFontDatabase>
 
 #ifdef TRIK_USE_QT6
@@ -32,21 +30,17 @@
 
 GamepadForm::GamepadForm()
 	: mUi(new Ui::GamepadForm())
-	, strategy(Strategy::getStrategy(Strategies::standartStrategy, this))
+	, strategy(Strategy::getStrategy(Strategies::standardStrategy, this))
 	, mSettings(QSettings::Format::NativeFormat, QSettings::Scope::UserScope, "CyberTech Labs", "desktop-gamepad")
 {
 	mUi->setupUi(this);
 	this->installEventFilter(this);
-	connectionManager = new ConnectionManager(&mSettings);
-	/// passing this to QTcpSocket allows `socket` to be moved
-	/// to another thread with the parent
-	/// when connectionManager.moveToThread() is called
+	connectionManager = new ConnectionManager();
+	/// connectionManager has no parent because it will be moved to a worker thread
 	qRegisterMetaType<QAbstractSocket::SocketState>();
 	connectionManager->moveToThread(&thread);
 	connect(this, &GamepadForm::newConnectionParameters, this, &GamepadForm::restartVideoStream);
 	connect(this, &GamepadForm::newConnectionParameters, connectionManager, &ConnectionManager::reconnectToHost);
-	connect(&thread, &QThread::started, connectionManager, &ConnectionManager::init);
-	connect(&thread, &QThread::finished, connectionManager, &ConnectionManager::deleteLater);
 	setUpGamepadForm();
 	thread.start();
 }
@@ -56,6 +50,7 @@ GamepadForm::~GamepadForm()
 	thread.quit();
 	thread.wait();
 
+	delete connectionManager;
 	delete player;
 	delete mUi;
 }
@@ -70,6 +65,10 @@ void GamepadForm::startControllerFromSysArgs(const QStringList &args)
 	mSettings.setValue("cameraPort", cameraPort);
 	mSettings.setValue("gamepadIp", gamepadIp);
 	mSettings.setValue("gamepadPort", gamepadPort);
+	const auto portUint = gamepadPort.toUInt();
+	const auto port = (portUint < 1 || portUint > 65535) ? static_cast<quint16>(4444)
+	                                                     : static_cast<quint16>(portUint);
+	connectionManager->setGamepadParams(gamepadIp, port);
 	Q_EMIT newConnectionParameters();
 }
 
@@ -116,7 +115,6 @@ void GamepadForm::setVideoController()
 	QPixmap pixmap(":/images/noVideoSign.png");
 	mUi->invalidMediaLabel->setPixmap(pixmap);
 
-	mUi->loadingMediaLabel->setVisible(false);
 	mUi->invalidMediaLabel->setVisible(false);
 }
 
@@ -219,7 +217,7 @@ void GamepadForm::checkSocket(QAbstractSocket::SocketState state)
 	}
 }
 
-void GamepadForm::checkBytesWritten(int result)
+void GamepadForm::checkBytesWritten(qint64 result)
 {
 	if (result == -1) {
 		setButtonsEnabled(false);
@@ -237,7 +235,16 @@ void GamepadForm::showConnectionFailedMessage()
 void GamepadForm::setFontToPadButtons()
 {
 	const int id = QFontDatabase::addApplicationFont(":/fonts/freemono.ttf");
-	const QString family = QFontDatabase::applicationFontFamilies(id).at(0);
+	if (id == -1) {
+		qWarning() << "Failed to load font resource :/fonts/freemono.ttf";
+		return;
+	}
+	const QStringList families = QFontDatabase::applicationFontFamilies(id);
+	if (families.isEmpty()) {
+		qWarning() << "No font families found for loaded font";
+		return;
+	}
+	const QString family = families.at(0);
 	const int pointSize = 50;
 	QFont font(family, pointSize);
 
@@ -252,14 +259,14 @@ void GamepadForm::setFontToPadButtons()
 	mUi->buttonPad2Right->setFont(font);
 }
 
-void GamepadForm::setButtonChecked(const int &key, bool checkStatus)
+void GamepadForm::setButtonChecked(int key, bool checkStatus)
 {
 	controlButtonsHash[key]->setChecked(checkStatus);
 }
 
 void GamepadForm::createConnection()
 {
-	for (auto &&button : controlButtonsHash) {
+	for (auto *button : qAsConst(controlButtonsHash)) {
 		connect(button, &QPushButton::pressed, this, [this, button]() { handleButtonPress(button); });
 		connect(button, &QPushButton::released, this, [this, button]() { handleButtonRelease(button); });
 	}
@@ -315,16 +322,16 @@ void GamepadForm::createMenu()
 	connect(mExitAction, &QAction::triggered, this, &GamepadForm::exit);
 
 	mModesActions = new QActionGroup(this);
-	mStandartStrategyAction = new QAction(this);
+	mStandardStrategyAction = new QAction(this);
 	mAccelerateStrategyAction = new QAction(this);
-	mStandartStrategyAction->setCheckable(true);
+	mStandardStrategyAction->setCheckable(true);
 	mAccelerateStrategyAction->setCheckable(true);
-	mStandartStrategyAction->setChecked(true);
-	connect(mStandartStrategyAction, &QAction::triggered, this,
-		[this]() { changeMode(Strategies::standartStrategy); });
+	mStandardStrategyAction->setChecked(true);
+	connect(mStandardStrategyAction, &QAction::triggered, this,
+		[this]() { changeMode(Strategies::standardStrategy); });
 	connect(mAccelerateStrategyAction, &QAction::triggered, this,
 		[this]() { changeMode(Strategies::accelerateStrategy); });
-	mModesActions->addAction(mStandartStrategyAction);
+	mModesActions->addAction(mStandardStrategyAction);
 	mModesActions->addAction(mAccelerateStrategyAction);
 	mModesActions->setExclusive(true);
 
@@ -367,7 +374,7 @@ void GamepadForm::createMenu()
 	mConnectionMenu->addAction(mConnectAction);
 	mConnectionMenu->addAction(mExitAction);
 
-	mModeMenu->addAction(mStandartStrategyAction);
+	mModeMenu->addAction(mStandardStrategyAction);
 	mModeMenu->addAction(mAccelerateStrategyAction);
 
 	mLanguageMenu->addAction(mRussianLanguageAction);
@@ -385,13 +392,13 @@ void GamepadForm::createMenu()
 void GamepadForm::setButtonsEnabled(bool enabled)
 {
 	// Here we enable or disable pads and "magic buttons" depending on given parameter.
-	for (auto &&button : controlButtonsHash)
+	for (auto *button : qAsConst(controlButtonsHash))
 		button->setEnabled(enabled);
 }
 
 void GamepadForm::setButtonsCheckable(bool checkableStatus)
 {
-	for (auto &&button : controlButtonsHash)
+	for (auto *button : qAsConst(controlButtonsHash))
 		button->setCheckable(checkableStatus);
 }
 
@@ -412,6 +419,9 @@ void GamepadForm::setUpControlButtonsHash()
 	controlButtonsHash.insert(Qt::Key_Right, mUi->buttonPad2Right);
 	controlButtonsHash.insert(Qt::Key_Up, mUi->buttonPad2Up);
 	controlButtonsHash.insert(Qt::Key_Down, mUi->buttonPad2Down);
+	for (auto it = controlButtonsHash.constBegin(); it != controlButtonsHash.constEnd(); ++it) {
+		mReverseButtonHash.insert(it.value(), it.key());
+	}
 }
 
 void GamepadForm::setLabels()
@@ -475,26 +485,23 @@ bool GamepadForm::eventFilter(QObject *obj, QEvent *event)
 
 void GamepadForm::sendCommand(const QString &command)
 {
-	if (!connectionManager->isConnected()) {
-		return;
-	}
-
 	Q_EMIT commandReceived(command);
 }
 
 void GamepadForm::changeMode(Strategies type)
 {
-	auto oldStratedy = strategy;
+	auto oldStrategy = strategy;
 	strategy = Strategy::getStrategy(type, this);
 	connect(strategy, &Strategy::commandPrepared, this, &GamepadForm::sendCommand);
-	delete oldStratedy;
+	oldStrategy->reset();
+	oldStrategy->deleteLater();
 }
 
 void GamepadForm::dealWithApplicationState(Qt::ApplicationState state)
 {
 	if (state != Qt::ApplicationActive) {
 		strategy->reset();
-		for (auto &&button : controlButtonsHash)
+		for (auto *button : qAsConst(controlButtonsHash))
 			button->setChecked(false);
 	}
 }
@@ -522,33 +529,37 @@ void GamepadForm::saveImageToClipboard(QVideoFrame buffer)
 				imageFormat);
 #endif
 		} else {
-			int width = frame.width();
-			int height = frame.height();
-			int size = height * width;
+			qsizetype width = frame.width();
+			qsizetype height = frame.height();
+			qsizetype size = height * width;
 #ifdef TRIK_USE_QT6
 			const uchar *data = frame.bits(0);
 #else
 			const uchar *data = frame.bits();
 #endif
 
-			img = QImage(width, height, QImage::Format_RGB32);
-			/// converting from yuv420 to rgb32
-			for (int i = 0; i < height; i++)
-				for (int j = 0; j < width; j++) {
-					int y = static_cast<int>(data[i * width + j]);
-					int u = static_cast<int>(data[(i / 2) * (width / 2) + (j / 2) + size]);
-					int v = static_cast<int>(
-						data[(i / 2) * (width / 2) + (j / 2) + size + (size / 4)]);
+			qsizetype uvWidth = (width + 1) / 2;
+				qsizetype uvHeight = (height + 1) / 2;
+				qsizetype uvSize = uvWidth * uvHeight;
+				img = QImage(width, height, QImage::Format_RGB32);
+				/// converting from yuv420 to rgb32
+				for (qsizetype i = 0; i < height; i++)
+					for (qsizetype j = 0; j < width; j++) {
+						int y = static_cast<int>(data[i * width + j]);
+						int u = static_cast<int>(
+							data[(i / 2) * uvWidth + (j / 2) + size]);
+						int v = static_cast<int>(
+							data[(i / 2) * uvWidth + (j / 2) + size + uvSize]);
 
-					int r = y + int(1.13983 * (v - 128));
-					int g = y - int(0.39465 * (u - 128)) - int(0.58060 * (v - 128));
-					int b = y + int(2.03211 * (u - 128));
+					int r = y + int(1.402 * (v - 128));
+					int g = y - int(0.344136 * (u - 128)) - int(0.714136 * (v - 128));
+					int b = y + int(1.772 * (u - 128));
 
 					r = qBound(0, r, 255);
 					g = qBound(0, g, 255);
 					b = qBound(0, b, 255);
 
-					img.setPixel(j, i, qRgb(r, g, b));
+					reinterpret_cast<QRgb *>(img.scanLine(i))[j] = qRgb(r, g, b);
 				}
 		}
 
@@ -564,6 +575,7 @@ void GamepadForm::requestImage()
 
 void GamepadForm::openConnectDialog()
 {
+	delete mMyNewConnectForm;
 	mMyNewConnectForm = new ConnectForm(connectionManager, &mSettings, this);
 	connect(mMyNewConnectForm, &ConnectForm::newConnectionParameters, this, &GamepadForm::newConnectionParameters);
 	mMyNewConnectForm->show();
@@ -587,20 +599,20 @@ void GamepadForm::changeEvent(QEvent *event)
 
 void GamepadForm::handleButtonPress(QWidget *widget)
 {
-	QPushButton *padButton = dynamic_cast<QPushButton *>(widget);
+	QPushButton *padButton = qobject_cast<QPushButton *>(widget);
 	if (!padButton) return;
 	padButton->setChecked(true);
-	auto key = controlButtonsHash.key(padButton);
+	auto key = mReverseButtonHash.value(padButton);
 	QKeyEvent keyEvent(QEvent::KeyPress, key, Qt::NoModifier);
 	strategy->processEvent(&keyEvent);
 }
 
 void GamepadForm::handleButtonRelease(QWidget *widget)
 {
-	QPushButton *padButton = dynamic_cast<QPushButton *>(widget);
+	QPushButton *padButton = qobject_cast<QPushButton *>(widget);
 	if (!padButton) return;
 	padButton->setChecked(false);
-	auto key = controlButtonsHash.key(padButton);
+	auto key = mReverseButtonHash.value(padButton);
 	QKeyEvent keyEvent(QEvent::KeyRelease, key, Qt::NoModifier);
 	strategy->processEvent(&keyEvent);
 }
@@ -614,7 +626,7 @@ void GamepadForm::retranslate()
 	mConnectAction->setText(tr("&Connect"));
 	mExitAction->setText(tr("&Exit"));
 
-	mStandartStrategyAction->setText(tr("&Simple"));
+	mStandardStrategyAction->setText(tr("&Simple"));
 	mAccelerateStrategyAction->setText(tr("&Accelerate"));
 
 	mRussianLanguageAction->setText(tr("&Russian"));

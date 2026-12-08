@@ -20,6 +20,8 @@
 #include "standardStrategy.h"
 #include "accelerateStrategy.h"
 
+#include <QtCore/QtGlobal>
+
 // defining static variable
 void Strategy::reset()
 {
@@ -29,14 +31,12 @@ void Strategy::reset()
 Strategy *Strategy::getStrategy(Strategies type, QObject *parent)
 {
 	switch (type) {
-	case Strategies::standartStrategy:
+	case Strategies::standardStrategy:
 		return new StandardStrategy(parent);
-		break;
 	case Strategies::accelerateStrategy:
 		return new AccelerateStrategy(300, parent);
-		break;
 	default:
+		Q_UNREACHABLE();
 		return nullptr;
-		break;
 	}
 }

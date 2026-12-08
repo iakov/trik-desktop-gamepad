@@ -16,9 +16,9 @@
 # project. See git revision history for detailed changes.
 
 # Requesting more warnings
-QMAKE_CXXFLAGS += -Wall -Wextra -Wpedantic -Wold-style-cast -Wconversion
+QMAKE_CXXFLAGS += -Wall -Wextra -Wpedantic -Wold-style-cast
 QMAKE_CXXFLAGS += -Winit-self -Wunreachable-code
-QMAKE_CXXFLAGS += -Werror -Wno-conversion
+QMAKE_CXXFLAGS += -Werror
 
 # Suppressing warnings in Qt system headers files
 QMAKE_CXXFLAGS += -isystem "$$[QT_INSTALL_HEADERS]"
@@ -61,6 +61,7 @@ OTHER_FILES += $$lsan.files
 # files set QMAKE_LIBS_OPENGL = -framework OpenGL -framework AGL. Override here
 # after module loading so opengl.prf reads the corrected value.
 macx: QMAKE_LIBS_OPENGL = -framework OpenGL
+macx: LIBS -= -framework AGL
 
 # Enable tests in CI
 CONFIG += tests

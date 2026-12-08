@@ -15,66 +15,101 @@
  * This file was modified by Konstantin Batoev to make it comply with the requirements of trikRuntime
  * project. See git revision history for detailed changes. */
 
-#include <QEventLoop>
 #include <QNetworkProxy>
 #include "connectionManager.h"
 
-ConnectionManager::ConnectionManager(QSettings *settings, QObject *parent)
+ConnectionManager::ConnectionManager(QObject *parent)
 	: QObject(parent)
-	, mSettings(settings)
 {
+	mKeepaliveTimer = new QTimer(this);
+	mSocket = new QTcpSocket(this);
+	connect(mSocket, &QTcpSocket::stateChanged, this, [this](QAbstractSocket::SocketState state) {
+		mIsConnected.store(state == QTcpSocket::ConnectedState);
+		Q_EMIT stateChanged(state);
+	});
+	connect(mKeepaliveTimer, &QTimer::timeout, this, [this]() { write("keepalive 4000\n"); });
+	connect(mSocket, &QTcpSocket::errorOccurred, this, [this](QAbstractSocket::SocketError) {
+		if (mIsConnected.load()) {
+			reconnectToHost();
+		}
+	});
 }
 
 ConnectionManager::~ConnectionManager()
 {
-	reset();
 }
 
 void ConnectionManager::init()
 {
-	mKeepaliveTimer = new QTimer(this);
-	mSocket = new QTcpSocket(this);
-	connect(mSocket, &QTcpSocket::stateChanged, this, &ConnectionManager::stateChanged);
-	connect(mKeepaliveTimer, &QTimer::timeout, this, [this]() { write("keepalive 4000\n"); });
 }
 
 bool ConnectionManager::isConnected() const
 {
-	return mSocket->state() == QTcpSocket::ConnectedState;
+	return mIsConnected.load();
 }
 
 void ConnectionManager::write(const QString &data)
 {
-	qint64 result = mSocket->write(data.toLatin1().data());
-	Q_EMIT dataWasWritten(static_cast<int>(result));
+	if (!mIsConnected.load()) {
+		Q_EMIT dataWasWritten(-1);
+		return;
+	}
+
+	qint64 result = mSocket->write(data.toLatin1());
+	Q_EMIT dataWasWritten(result);
 }
 
 void ConnectionManager::reset()
 {
-	mKeepaliveTimer->stop();
-	mSocket->disconnectFromHost();
+	if (mKeepaliveTimer) {
+		mKeepaliveTimer->stop();
+	}
+	if (mSocket) {
+		mSocket->disconnectFromHost();
+	}
 	Q_EMIT dataWasWritten(-1); // simulate disconnect
 }
 
 void ConnectionManager::reconnectToHost()
 {
 	reset();
-	constexpr auto timeout = 3 * 1000;
-	QEventLoop loop;
-	QTimer::singleShot(timeout, &loop, &QEventLoop::quit);
-	connect(mSocket, &QTcpSocket::connected, &loop, &QEventLoop::quit);
-	connect(mSocket, &QTcpSocket::errorOccurred, &loop,
-		[&loop](QAbstractSocket::SocketError) { loop.quit(); });
 	mSocket->setProxy(QNetworkProxy::NoProxy);
-	const auto &gamepadIp = mSettings->value("gamepadIp").toString();
-	auto gamepadPort = static_cast<quint16>(mSettings->value("gamepadPort").toUInt());
-	mSocket->connectToHost(gamepadIp, gamepadPort);
-	loop.exec();
 
-	if (mSocket->state() == QTcpSocket::ConnectedState) {
-		mKeepaliveTimer->start(3000);
-	} else {
-		mSocket->abort();
-		Q_EMIT connectionFailed();
+	disconnect(mSocket, &QTcpSocket::connected, this, nullptr);
+
+	QString ip;
+	quint16 port {};
+	{
+		QMutexLocker locker(&mGamepadParamsMutex);
+		ip = mGamepadIp;
+		port = mGamepadPort;
 	}
+
+	auto *timeoutTimer = new QTimer(this);
+	timeoutTimer->setSingleShot(true);
+	constexpr auto timeout = 3 * 1000;
+	timeoutTimer->start(timeout);
+
+	connect(timeoutTimer, &QTimer::timeout, this, [this, timeoutTimer]() {
+		timeoutTimer->deleteLater();
+		if (mSocket->state() != QTcpSocket::ConnectedState) {
+			mSocket->abort();
+			Q_EMIT connectionFailed();
+		}
+	});
+
+	connect(mSocket, &QTcpSocket::connected, this, [this, timeoutTimer]() {
+		timeoutTimer->deleteLater();
+		mKeepaliveTimer->start(3000);
+	});
+
+	mSocket->connectToHost(ip, port);
+	mKeepaliveTimer->stop();
+}
+
+void ConnectionManager::setGamepadParams(const QString &ip, quint16 port)
+{
+	QMutexLocker locker(&mGamepadParamsMutex);
+	mGamepadIp = ip;
+	mGamepadPort = port;
 }
