@@ -129,6 +129,15 @@ jobs:
             os-name: windows
             qt-version: '5.15.2'
             mingw-short-version: 81
+            mingw-bitness: '32'
+            windows-arch: x86
+
+          - os: windows-latest
+            os-name: windows
+            qt-version: '5.15.2'
+            mingw-short-version: 81
+            mingw-bitness: '64'
+            windows-arch: x64
 
           - os: macos-latest
             os-name: mac
@@ -149,8 +158,8 @@ jobs:
         with:
           version: ${{ matrix.qt-version }}
           host: ${{ matrix.os-name }}
-          arch: ${{ startsWith(matrix.os-name, 'win') && format('win32_mingw{0}', matrix.mingw-short-version) || ''}}
-          tools: ${{ startsWith(matrix.os-name, 'win') && format('tools_mingw,qt.tools.win32_mingw{0}0', matrix.mingw-short-version) || '' }}
+          arch: ${{ startsWith(matrix.os-name, 'win') && format('win{0}_mingw{1}', matrix.mingw-bitness, matrix.mingw-short-version) || '' }}
+          tools: ${{ startsWith(matrix.os-name, 'win') && format('tools_mingw,qt.tools.win{0}_mingw{1}0', matrix.mingw-bitness, matrix.mingw-short-version) || '' }}
           modules: ${{ matrix.modules }}
           cache: true
 
@@ -167,7 +176,7 @@ jobs:
         run: |
              set -xue
              cygpath -w /usr/bin >> $GITHUB_PATH
-             cygpath -w "${IQTA_TOOLS}/mingw${{matrix.mingw-short-version}}0_32/bin" >> $GITHUB_PATH
+             cygpath -w "${IQTA_TOOLS}/mingw${{matrix.mingw-short-version}}0_${{matrix.mingw-bitness}}/bin" >> $GITHUB_PATH
              cygpath -w "${QT_ROOT_DIR}/bin" >> $GITHUB_PATH
 
       - name: Check available tools
@@ -195,30 +204,6 @@ jobs:
       - name: Make all
         timeout-minutes: 10
         run: make -j $(nproc) all
-
-      - name: Package Gamepad for manual testing (Windows)
-        if: matrix.os-name == 'windows'
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $dist = Join-Path $env:RUNNER_TEMP 'gamepad-windows'
-          New-Item -ItemType Directory -Force -Path $dist | Out-Null
-          $exe = Join-Path $dist 'gamepad.exe'
-          Copy-Item 'release/gamepad.exe' $exe
-          & "$env:QT_ROOT_DIR/bin/windeployqt.exe" --release --compiler-runtime --no-translations $exe
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          foreach ($file in @('platforms/qwindows.dll', 'imageformats/qjpeg.dll')) {
-            if (-not (Test-Path (Join-Path $dist $file))) { throw "Missing Qt plugin: $file" }
-          }
-
-      - name: Upload portable Gamepad (Windows)
-        if: matrix.os-name == 'windows'
-        uses: actions/upload-artifact@v4
-        with:
-          name: gamepad-windows-mingw${{ matrix.mingw-short-version }}
-          path: ${{ runner.temp }}/gamepad-windows/
-          if-no-files-found: error
-          retention-days: 7
 
       - name: Build tests
         timeout-minutes: 5
@@ -283,6 +268,15 @@ jobs:
         if: ${{ failure() && startsWith(matrix.os-name, 'win') }}
         uses: actions/upload-artifact@v4
         with:
-          name: crash-dumps-${{ matrix.os-name }}
+          name: crash-dumps-windows-${{ matrix.windows-arch }}
           path: crashdumps/
           if-no-files-found: ignore
+
+      - name: Upload Gamepad executable (Windows)
+        if: matrix.os-name == 'windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: gamepad-windows-${{ matrix.windows-arch }}-mingw${{ matrix.mingw-short-version }}
+          path: release/gamepad.exe
+          if-no-files-found: error
+          retention-days: 7
