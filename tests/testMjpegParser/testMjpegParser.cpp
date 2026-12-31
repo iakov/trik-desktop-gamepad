@@ -32,6 +32,8 @@ private slots:
 	// Frame extraction
 	void parsesSingleFrame();
 	void parsesMultipleFrames();
+	void parsesFragmentedStream_data();
+	void parsesFragmentedStream();
 	void extractsCorrectJpegData();
 	void handlesContentLength();
 
@@ -108,6 +110,40 @@ void testMjpegParser::initTestCase()
 	bool ok = img.loadFromData(validJpeg());
 	QVERIFY2(ok, "Generated JPEG data must be valid");
 	QCOMPARE(img.size(), QSize(1, 1));
+}
+
+void testMjpegParser::parsesFragmentedStream_data()
+{
+	QTest::addColumn<bool>("withLength");
+	QTest::newRow("content-length") << true;
+	QTest::newRow("boundary-delimited") << false;
+}
+
+void testMjpegParser::parsesFragmentedStream()
+{
+	QFETCH(bool, withLength);
+	const QByteArray boundary = "frame";
+	const QByteArray jpeg = validJpeg();
+	const QByteArray part = createMultipartFrame(boundary, jpeg, withLength ? jpeg.size() : -1);
+	const QByteArray stream = createMultipartStream(boundary, {part, part});
+	QByteArray input;
+	QBuffer buffer(&input);
+	QVERIFY(buffer.open(QIODevice::ReadOnly));
+	MjpegParser parser;
+	parser.setBoundary(boundary);
+	parser.setDevice(&buffer);
+	QSignalSpy frames(&parser, &MjpegParser::frameReady);
+	QSignalSpy errors(&parser, &MjpegParser::parseError);
+
+	// Split every delimiter, header and JPEG across reads.
+	for (const char byte : stream) {
+		input.append(byte);
+		parser.start(false);
+	}
+	QCOMPARE(errors.count(), 0);
+	QCOMPARE(frames.count(), 2);
+	for (const auto &frame : frames)
+		QCOMPARE(frame.at(0).toByteArray(), jpeg);
 }
 
 void testMjpegParser::parsesSingleFrame()

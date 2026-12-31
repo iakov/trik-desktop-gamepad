@@ -32,6 +32,7 @@ void HttpStream::connectToHost(const QString &host, quint16 port)
 {
 	if (!mSocket) {
 		mSocket = new QTcpSocket(this);
+		mSocket->setReadBufferSize(256 * 1024);
 		mTimeoutTimer = new QTimer(this);
 		mTimeoutTimer->setSingleShot(true);
 		connect(mSocket, &QTcpSocket::connected, this, &HttpStream::onConnected);
@@ -50,7 +51,6 @@ void HttpStream::connectToHost(const QString &host, quint16 port)
 	mStatusCode = 0;
 	mContentType.clear();
 	mBoundary.clear();
-	mBodyStartIndex = 0;
 
 	mTimeoutTimer->stop();
 	mSocket->abort();
@@ -99,9 +99,8 @@ void HttpStream::onDisconnected()
 void HttpStream::onReadyRead()
 {
 	QByteArray newData = mSocket->readAll();
-	mBuffer.append(newData);
-
 	if (!mHeadParsed) {
+		mBuffer.append(newData);
 		int headerEnd = mBuffer.indexOf("\r\n\r\n");
 		int termLen = 4;
 		if (headerEnd == -1) {
@@ -111,11 +110,10 @@ void HttpStream::onReadyRead()
 		if (headerEnd != -1) {
 			parseResponseHead(mBuffer.left(headerEnd));
 			mHeadParsed = true;
-			mBodyStartIndex = headerEnd + termLen;
 			mTimeoutTimer->stop();
 
-			mBodyData.clear();
-			mBodyData.append(mBuffer.mid(mBodyStartIndex));
+			mBodyData = mBuffer.mid(headerEnd + termLen);
+			mBuffer.clear();
 			mBodyBuffer->open(QIODevice::ReadOnly);
 
 			if (mStatusCode == 200) {
@@ -124,8 +122,16 @@ void HttpStream::onReadyRead()
 			} else {
 				Q_EMIT error(QString("HTTP error: %1").arg(mStatusCode));
 			}
+		} else if (mBuffer.size() > 16 * 1024) {
+			abort();
+			Q_EMIT error(QStringLiteral("HTTP response headers exceed size limit"));
 		}
 	} else {
+		if (mStatusCode != 200)
+			return;
+		// QBuffer advances its cursor but retains the bytes it has read.
+		mBodyData.remove(0, static_cast<int>(mBodyBuffer->pos()));
+		mBodyBuffer->seek(0);
 		mBodyData.append(newData);
 		Q_EMIT bodyReady();
 	}

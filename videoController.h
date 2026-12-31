@@ -17,6 +17,7 @@
 #include <QImage>
 #include <QObject>
 #include <QString>
+#include <QThread>
 #include <QTimer>
 
 #include "httpStream.h"
@@ -63,13 +64,19 @@ private slots:
 
 private:
 	void setStatus(VideoStatus newStatus);
+	void decodeLatestFrame();
+	void resetFrames();
 
 	VideoStatus mStatus {VideoStatus::DISABLED};
 	QTimer *mRetryTimer; // Has ownership
 	QTimer *mTimeoutTimer; // Has ownership
 	HttpStream *mHttpStream {}; // Has ownership
 	MjpegParser *mParser {}; // Has ownership
-	QImage mLastFrame;
+	QThread mDecodeThread;
+	QObject *mDecoder {};
+	QByteArray mPendingFrame;
+	bool mDecodeBusy {};
+	bool mDiscardDecode {};
 	QString mHost;
 	quint16 mPort {};
 	int mRetryInterval {5000};

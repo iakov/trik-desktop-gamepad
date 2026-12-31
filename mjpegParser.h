@@ -29,7 +29,8 @@ public:
 	void setBoundary(const QByteArray &boundary);
 	void setDevice(QIODevice *device);
 	void setVerifyJpeg(bool verify);
-	void start();
+	void start(bool endOfStream = true);
+	void reset();
 
 signals:
 	void frameReady(const QByteArray &jpegData);

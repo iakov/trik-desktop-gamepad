@@ -15,6 +15,7 @@
 #include "videoController.h"
 
 #include <QImage>
+#include <utility>
 
 VideoController::VideoController(QObject *parent)
 	: QObject(parent)
@@ -36,7 +37,11 @@ VideoController::VideoController(QObject *parent)
 	connect(mParser, &MjpegParser::frameReady, this, &VideoController::onFrameData);
 }
 
-VideoController::~VideoController() = default;
+VideoController::~VideoController()
+{
+	mDecodeThread.quit();
+	mDecodeThread.wait();
+}
 
 VideoStatus VideoController::status() const
 {
@@ -61,6 +66,7 @@ void VideoController::setUrl(const QString &host, quint16 port)
 
 void VideoController::startStream()
 {
+	resetFrames();
 	mHttpStream->connectToHost(mHost, mPort);
 	mTimeoutTimer->start(mTimeoutInterval);
 }
@@ -84,6 +90,7 @@ void VideoController::onConnected()
 
 void VideoController::onStreamError(const QString &message)
 {
+	resetFrames();
 	Q_EMIT error(message);
 	setStatus(VideoStatus::RECONNECTING);
 	mRetryTimer->start(mRetryInterval);
@@ -103,6 +110,7 @@ void VideoController::onControlConnected()
 
 void VideoController::abort()
 {
+	resetFrames();
 	mRetryTimer->stop();
 	mTimeoutTimer->stop();
 	mHttpStream->abort();
@@ -152,14 +160,44 @@ void VideoController::onResponseHeadParsed(int statusCode, const QString &conten
 void VideoController::onBodyReady()
 {
 	mParser->setDevice(mHttpStream->body());
-	mParser->start();
+	mParser->start(false);
+	decodeLatestFrame();
 }
 
 void VideoController::onFrameData(const QByteArray &jpegData)
 {
-	QImage frame;
-	if (frame.loadFromData(jpegData)) {
-		mLastFrame = frame;
-		Q_EMIT frameReady(frame);
+	mPendingFrame = jpegData;
+}
+
+void VideoController::decodeLatestFrame()
+{
+	if (mDecodeBusy || mPendingFrame.isEmpty())
+		return;
+
+	// One in-flight decode and one replaceable pending frame keep latency bounded.
+	if (!mDecoder) {
+		mDecoder = new QObject;
+		mDecoder->moveToThread(&mDecodeThread);
+		connect(&mDecodeThread, &QThread::finished, mDecoder, &QObject::deleteLater);
+		mDecodeThread.start();
 	}
+	mDecodeBusy = true;
+	mDiscardDecode = false;
+	QMetaObject::invokeMethod(mDecoder, [this, jpegData = std::exchange(mPendingFrame, QByteArray {})]() {
+		const auto frame = QImage::fromData(jpegData, "JPEG");
+		QMetaObject::invokeMethod(this, [this, frame]() {
+			const bool publish = !mDiscardDecode && !frame.isNull();
+			mDecodeBusy = false;
+			decodeLatestFrame();
+			if (publish)
+				Q_EMIT frameReady(frame);
+		}, Qt::QueuedConnection);
+	}, Qt::QueuedConnection);
+}
+
+void VideoController::resetFrames()
+{
+	mParser->reset();
+	mPendingFrame.clear();
+	mDiscardDecode = mDecodeBusy;
 }

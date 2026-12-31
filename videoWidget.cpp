@@ -80,11 +80,11 @@ void VideoWidget::paintEvent(QPaintEvent *event)
 	switch (mStatus) {
 	case VideoStatus::PLAYING:
 		if (!mCurrentFrame.isNull()) {
-			QPixmap pixmap = QPixmap::fromImage(mCurrentFrame);
-			QPixmap scaled = pixmap.scaled(size(), Qt::KeepAspectRatio, Qt::SmoothTransformation);
-			int x = (width() - scaled.width()) / 2;
-			int y = (height() - scaled.height()) / 2;
-			painter.drawPixmap(x, y, scaled);
+			const QSize scaled = mCurrentFrame.size().scaled(size(), Qt::KeepAspectRatio);
+			const int x = (width() - scaled.width()) / 2;
+			const int y = (height() - scaled.height()) / 2;
+			painter.setRenderHint(QPainter::SmoothPixmapTransform, false);
+			painter.drawImage(QRect(QPoint(x, y), scaled), mCurrentFrame);
 		}
 		break;
 	case VideoStatus::UNAVAILABLE:

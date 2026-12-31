@@ -64,6 +64,5 @@ private:
 	int mStatusCode {};
 	QString mContentType;
 	QString mBoundary;
-	int mBodyStartIndex {};
 	static const int CONNECT_TIMEOUT_MS = 4000;
 };

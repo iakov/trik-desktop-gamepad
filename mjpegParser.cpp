@@ -26,6 +26,8 @@ void MjpegParser::setBoundary(const QByteArray &boundary)
 
 void MjpegParser::setDevice(QIODevice *device)
 {
+	if (mDevice != device)
+		reset();
 	mDevice = device;
 }
 
@@ -34,12 +36,19 @@ void MjpegParser::setVerifyJpeg(bool verify)
 	mVerifyJpeg = verify;
 }
 
-void MjpegParser::start()
+void MjpegParser::reset()
+{
+	mBuffer.clear();
+}
+
+void MjpegParser::start(bool endOfStream)
 {
 	if (!mDevice || mBoundary.isEmpty())
 		return;
 
-	mBuffer = mDevice->readAll();
+	static constexpr int maxHeaderBytes = 16 * 1024;
+	static constexpr int maxFrameBytes = 8 * 1024 * 1024;
+	mBuffer.append(mDevice->readAll());
 	int pos = 0;
 	const QByteArray boundaryMarker = "--" + mBoundary;
 	bool foundAnyBoundary = false;
@@ -47,8 +56,10 @@ void MjpegParser::start()
 	while (pos < mBuffer.size()) {
 		int boundaryPos = mBuffer.indexOf(boundaryMarker, pos);
 		if (boundaryPos < 0) {
-			if (!foundAnyBoundary)
+			if (endOfStream && !foundAnyBoundary)
 				Q_EMIT parseError("No valid boundary found");
+			// A boundary and its preceding CRLF can span two reads.
+			pos = qMax(pos, static_cast<int>(mBuffer.size() - boundaryMarker.size() - 1));
 			break;
 		}
 
@@ -75,14 +86,26 @@ void MjpegParser::start()
 		else if (afterMarker < mBuffer.size() && mBuffer.at(afterMarker) == '\n')
 			afterMarker += 1;
 
-		if (isClosing)
+		if (isClosing) {
+			pos = mBuffer.size();
 			break;
+		}
 
 		// Parse headers
 		int headersEnd = mBuffer.indexOf("\r\n\r\n", afterMarker);
+		if (headersEnd - afterMarker > maxHeaderBytes) {
+			Q_EMIT parseError("Frame headers exceed size limit");
+			pos = afterMarker;
+			continue;
+		}
 		if (headersEnd < 0) {
+			if (!endOfStream && mBuffer.size() - afterMarker <= maxHeaderBytes) {
+				pos = boundaryPos;
+				break;
+			}
 			Q_EMIT parseError("Incomplete frame headers");
-			break;
+			pos = afterMarker;
+			continue;
 		}
 
 		QByteArray headerSection = mBuffer.mid(afterMarker, headersEnd - afterMarker);
@@ -99,9 +122,14 @@ void MjpegParser::start()
 
 		if (contentLength > 0) {
 			// Use Content-Length to determine frame boundaries
-			if (dataStart + contentLength > mBuffer.size()) {
+			if (contentLength > maxFrameBytes || contentLength > mBuffer.size() - dataStart) {
+				if (!endOfStream && contentLength <= maxFrameBytes) {
+					pos = boundaryPos;
+					break;
+				}
 				Q_EMIT parseError("Incomplete frame data");
-				pos = findNextBoundary(dataStart);
+				const int next = findNextBoundary(dataStart);
+				pos = next >= 0 ? next : dataStart;
 				continue;
 			}
 			jpegData = mBuffer.mid(dataStart, contentLength);
@@ -111,10 +139,26 @@ void MjpegParser::start()
 				pos += 2;
 		} else {
 			// No Content-Length - find next boundary to determine frame end
-			int nextBoundary = findNextDataBoundary(dataStart);
+			int nextBoundary = -1;
+			if (endOfStream) {
+				nextBoundary = findNextDataBoundary(dataStart);
+			} else {
+				const auto lineStart = mBuffer.indexOf("\r\n" + boundaryMarker, dataStart);
+				if (lineStart >= 0)
+					nextBoundary = lineStart + 2;
+			}
 			if (nextBoundary < 0) {
+				if (!endOfStream && mBuffer.size() - dataStart <= maxFrameBytes) {
+					pos = boundaryPos;
+					break;
+				}
 				Q_EMIT parseError("Incomplete frame (no closing boundary)");
-				pos = findNextBoundary(dataStart);
+				pos = dataStart;
+				continue;
+			}
+			if (nextBoundary - dataStart > maxFrameBytes) {
+				Q_EMIT parseError("Frame exceeds size limit");
+				pos = nextBoundary;
 				continue;
 			}
 			jpegData = mBuffer.mid(dataStart, nextBoundary - dataStart);
@@ -138,6 +182,10 @@ void MjpegParser::start()
 			}
 		}
 	}
+	if (endOfStream)
+		reset();
+	else if (pos > 0)
+		mBuffer.remove(0, pos);
 }
 
 int MjpegParser::findNextBoundary(int startPos) const
