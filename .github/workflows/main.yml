@@ -196,6 +196,30 @@ jobs:
         timeout-minutes: 10
         run: make -j $(nproc) all
 
+      - name: Package Gamepad for manual testing (Windows)
+        if: matrix.os-name == 'windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $dist = Join-Path $env:RUNNER_TEMP 'gamepad-windows'
+          New-Item -ItemType Directory -Force -Path $dist | Out-Null
+          $exe = Join-Path $dist 'gamepad.exe'
+          Copy-Item 'release/gamepad.exe' $exe
+          & "$env:QT_ROOT_DIR/bin/windeployqt.exe" --release --compiler-runtime --no-translations $exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          foreach ($file in @('platforms/qwindows.dll', 'imageformats/qjpeg.dll')) {
+            if (-not (Test-Path (Join-Path $dist $file))) { throw "Missing Qt plugin: $file" }
+          }
+
+      - name: Upload portable Gamepad (Windows)
+        if: matrix.os-name == 'windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: gamepad-windows-mingw${{ matrix.mingw-short-version }}
+          path: ${{ runner.temp }}/gamepad-windows/
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Build tests
         timeout-minutes: 5
         run: |
