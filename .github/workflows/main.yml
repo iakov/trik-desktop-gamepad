@@ -259,7 +259,7 @@ jobs:
 
       - name: Upload crash dumps
         if: ${{ failure() && startsWith(matrix.os-name, 'win') }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: crash-dumps-${{ matrix.os-name }}
           path: crashdumps/
