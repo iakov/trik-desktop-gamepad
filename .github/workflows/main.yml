@@ -241,9 +241,11 @@ jobs:
 
       - name: Run tests
         timeout-minutes: 5
+        env:
+          QT_VERBOSE_TEST_OUTPUT: '1'
         run: |
           cd tests
-          make check -k -j $(nproc)
+          make check -k -j $(nproc) 2>&1
 
       - name: Collect crash dumps (Windows)
         if: ${{ failure() && startsWith(matrix.os-name, 'win') }}
@@ -266,7 +268,7 @@ jobs:
 
       - name: Upload crash dumps
         if: ${{ failure() && startsWith(matrix.os-name, 'win') }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: crash-dumps-windows-${{ matrix.windows-arch }}
           path: crashdumps/

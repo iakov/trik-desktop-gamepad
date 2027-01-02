@@ -77,6 +77,7 @@ private:
 
 void TestVideoController::init()
 {
+	qRegisterMetaType<VideoStatus>();
 	mController = new VideoController(this);
 	mSpy = new QSignalSpy(mController, &VideoController::statusChanged);
 }
